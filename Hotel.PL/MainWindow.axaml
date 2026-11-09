@@ -2,12 +2,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Hotel.PL.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
         x:Class="Hotel.PL.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
         Title="Гостиничный комплекс"
         Width="1100" Height="700"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5">
+    
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
     
     <Grid ColumnDefinitions="200, *">
         <!-- Левая панель навигации -->
@@ -16,17 +22,21 @@
                 <TextBlock Text="Меню" Foreground="White" FontSize="20" FontWeight="Bold" 
                            HorizontalAlignment="Center" Margin="0,0,0,20"/>
                 
-                <!-- Кнопки вкладок (пока просто текст, позже сделаем команды) -->
-                <Button Content="Брони" Background="Transparent" Foreground="White" 
+                <!-- Теперь кнопки привязаны к командам (Command) -->
+                <Button Content="Брони" Command="{Binding ShowBookingsCommand}" 
+                        Background="Transparent" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
-                <Button Content="Гости" Background="Transparent" Foreground="White" 
+                <Button Content="Гости" Command="{Binding ShowGuestsCommand}" 
+                        Background="Transparent" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
-                <Button Content="Номера" Background="Transparent" Foreground="White" 
+                <Button Content="Номера" Command="{Binding ShowRoomsCommand}" 
+                        Background="Transparent" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
-                <Button Content="Уборка" Background="Transparent" Foreground="White" 
+                <Button Content="Уборка" Command="{Binding ShowCleaningCommand}" 
+                        Background="Transparent" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
             </StackPanel>
@@ -42,9 +52,9 @@
                 </Grid>
             </Border>
 
-            <!-- Контент (пока заглушка) -->
+            <!-- Контент (теперь текст берется из переменной CurrentPageText) -->
             <Border Grid.Row="1" Margin="20" Background="White" CornerRadius="8" BoxShadow="0 2 10 0 #10000000">
-                <TextBlock Text="Здесь будет содержимое вкладки" 
+                <TextBlock Text="{Binding CurrentPageText}" 
                            HorizontalAlignment="Center" VerticalAlignment="Center" 
                            FontSize="20" Foreground="#7F8C8D"/>
             </Border>
