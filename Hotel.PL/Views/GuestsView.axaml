@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Hotel.PL.ViewModels"
+             x:Class="Hotel.PL.Views.GuestsView"
+             x:DataType="vm:GuestsViewModel">
+    
+    <Grid RowDefinitions="Auto, *" Margin="15">
+        <!-- Панель поиска -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
+            <TextBox Text="{Binding SearchText}" Watermark="Поиск по ФИО или телефону..." Width="300"/>
+            <Button Content="Найти" Command="{Binding LoadGuestsCommand}" 
+                    Background="#3498DB" Foreground="White" Padding="15,5"/>
+            <Button Content="Сбросить" Command="{Binding LoadGuestsCommand}" 
+                    Background="#95A5A6" Foreground="White" Padding="15,5"/>
+        </StackPanel>
+
+        <!-- Таблица гостей -->
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Guests}" 
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  GridLinesVisibility="Horizontal"
+                  Foreground="Black" Background="White">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="*"/>
+                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="200"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
