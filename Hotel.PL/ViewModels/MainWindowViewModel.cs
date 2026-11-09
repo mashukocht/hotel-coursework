@@ -3,14 +3,15 @@ using CommunityToolkit.Mvvm.Input;
 using Hotel.DAL.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Hotel.PL.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly HotelContext _context;
+
+    [ObservableProperty]
+    private object? _currentPage;
 
     [ObservableProperty]
     private string _currentPageText = "Добро пожаловать! Выберите вкладку слева.";
@@ -21,25 +22,25 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ShowBookingsAsync()
+    private void ShowRooms()
     {
-        try
-        {
-            var count = await _context.Bookings.CountAsync();
-            CurrentPageText = $"Подключение к БД работает! В таблице bookings: {count} записей.";
-        }
-        catch (Exception ex)
-        {
-            CurrentPageText = $"Ошибка подключения к БД: {ex.Message}";
-        }
+        var roomsVm = new RoomsViewModel(_context);
+        roomsVm.LoadRoomsCommand.Execute(null); // Загружаем данные
+        CurrentPage = new Views.RoomsView { DataContext = roomsVm }; // Показываем View
     }
 
     [RelayCommand]
-    private void ShowGuests() => CurrentPageText = "Здесь будет список ГОСТЕЙ";
+    private void ShowBookings() => ShowPlaceholder("Здесь будет список БРОНЕЙ");
 
     [RelayCommand]
-    private void ShowRooms() => CurrentPageText = "Здесь будет список НОМЕРОВ";
+    private void ShowGuests() => ShowPlaceholder("Здесь будет список ГОСТЕЙ");
 
     [RelayCommand]
-    private void ShowCleaning() => CurrentPageText = "Здесь будет список УБОРКИ";
+    private void ShowCleaning() => ShowPlaceholder("Здесь будет список УБОРКИ");
+
+    private void ShowPlaceholder(string text)
+    {
+        CurrentPage = null; 
+        CurrentPageText = text; 
+    }
 }

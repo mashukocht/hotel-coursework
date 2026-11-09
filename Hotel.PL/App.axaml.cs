@@ -8,7 +8,7 @@ namespace Hotel.PL;
 
 public partial class App : Application
 {
-    private readonly IServiceProvider _serviceProvider;
+    private readonly IServiceProvider? _serviceProvider;
 
     public App() { }
 
@@ -26,8 +26,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Берем главное окно из DI-контейнера
-            desktop.MainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            desktop.MainWindow = _serviceProvider!.GetRequiredService<MainWindow>();
         }
 
         base.OnFrameworkInitializationCompleted();

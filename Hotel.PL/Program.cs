@@ -14,14 +14,16 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // DI-контейнер
         var services = new ServiceCollection();
         
-        // Регистрируем HotelContext с настройками подключения
         services.AddDbContext<HotelContext>(options =>
-            options.UseNpgsql(ConnectionString));
+        options.UseNpgsql(ConnectionString, o =>
+        {
+            o.MapEnum<Hotel.DomainModel.Enums.CleanStatus>("clean_status");
+            o.MapEnum<Hotel.DomainModel.Enums.RoomStatus>("occupancy_status");
+            o.MapEnum<Hotel.DomainModel.Enums.BookingStatus>("booking_status");
+        }));
 
-        // главное окно
         services.AddTransient<MainWindow>();
 
         var serviceProvider = services.BuildServiceProvider();

@@ -16,13 +16,11 @@
     </Design.DataContext>
     
     <Grid ColumnDefinitions="200, *">
-        <!-- Левая панель навигации -->
         <Border Grid.Column="0" Background="#2C3E50">
             <StackPanel Margin="0,20,0,0">
                 <TextBlock Text="Меню" Foreground="White" FontSize="20" FontWeight="Bold" 
                            HorizontalAlignment="Center" Margin="0,0,0,20"/>
                 
-                <!-- Теперь кнопки привязаны к командам (Command) -->
                 <Button Content="Брони" Command="{Binding ShowBookingsCommand}" 
                         Background="Transparent" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
@@ -42,9 +40,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Правая рабочая область -->
         <Grid Grid.Column="1" RowDefinitions="Auto, *">
-            <!-- Шапка -->
             <Border Grid.Row="0" Background="White" Padding="20" BoxShadow="0 2 5 0 #20000000">
                 <Grid ColumnDefinitions="*, Auto">
                     <TextBlock Text="Гостиничный комплекс 'БАРС'" FontSize="22" FontWeight="Bold" Foreground="#2C3E50" VerticalAlignment="Center"/>
@@ -52,11 +48,14 @@
                 </Grid>
             </Border>
 
-            <!-- Контент -->
             <Border Grid.Row="1" Margin="20" Background="White" CornerRadius="8" BoxShadow="0 2 10 0 #10000000">
-                <TextBlock Text="{Binding CurrentPageText}" 
-                           HorizontalAlignment="Center" VerticalAlignment="Center" 
-                           FontSize="20" Foreground="#7F8C8D"/>
+                <Panel>
+                    <TextBlock Text="{Binding CurrentPageText}" IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNull}}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" 
+                            FontSize="20" Foreground="#7F8C8D"/>
+                    
+                    <ContentControl Content="{Binding CurrentPage}" IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </Panel>
             </Border>
         </Grid>
     </Grid>

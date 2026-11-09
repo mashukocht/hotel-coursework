@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Hotel.PL.ViewModels"
+             xmlns:entities="using:Hotel.DomainModel.Entities"
+             xmlns:conv="using:Hotel.PL.Converters"
+             x:Class="Hotel.PL.Views.RoomsView"
+             x:DataType="vm:RoomsViewModel">
+
+    <UserControl.Resources>
+        <conv:EnumTranslator x:Key="EnumTranslator"/>
+    </UserControl.Resources>
+    
+    <Grid RowDefinitions="Auto, *" Margin="15">
+        <Button Grid.Row="0" Content="Обновить список номеров" 
+                Command="{Binding LoadRoomsCommand}" 
+                HorizontalAlignment="Left" Margin="0,0,0,15"
+                Background="#3498DB" Foreground="White" Padding="15,8"/>
+
+        <!-- Таблица для отображения номеров -->
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Rooms}" 
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  GridLinesVisibility="Horizontal"
+                  Foreground="Black" Background="White">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Номер" Binding="{Binding RoomNumber}" Width="100"/>
+                <DataGridTextColumn Header="Тип" Binding="{Binding RoomType.Name}" Width="150"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding OccupancyStatus, Converter={StaticResource EnumTranslator}}" Width="150"/>
+                <DataGridTextColumn Header="Уборка" Binding="{Binding CleanStatus, Converter={StaticResource EnumTranslator}}" Width="150"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
