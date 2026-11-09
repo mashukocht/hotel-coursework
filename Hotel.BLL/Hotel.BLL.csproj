@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hotel.DAL\Hotel.DAL.csproj" />
+    <ProjectReference Include="..\Hotel.DomainModel\Hotel.DomainModel.csproj" />
+    <ProjectReference Include="..\Hotel.Interfaces\Hotel.Interfaces.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

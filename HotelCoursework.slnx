@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Hotel.BLL/Hotel.BLL.csproj" />
+  <Project Path="Hotel.DAL/Hotel.DAL.csproj" />
+  <Project Path="Hotel.DomainModel/Hotel.DomainModel.csproj" />
+  <Project Path="Hotel.Interfaces/Hotel.Interfaces.csproj" />
+  <Project Path="Hotel.PL/Hotel.PL.csproj" />
+</Solution>
