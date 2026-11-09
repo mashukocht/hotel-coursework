@@ -52,7 +52,7 @@
                 </Grid>
             </Border>
 
-            <!-- Контент (теперь текст берется из переменной CurrentPageText) -->
+            <!-- Контент -->
             <Border Grid.Row="1" Margin="20" Background="White" CornerRadius="8" BoxShadow="0 2 10 0 #10000000">
                 <TextBlock Text="{Binding CurrentPageText}" 
                            HorizontalAlignment="Center" VerticalAlignment="Center" 

@@ -1,14 +1,14 @@
 using Avalonia.Controls;
+using Hotel.DAL.Data;
 using Hotel.PL.ViewModels;
 
 namespace Hotel.PL;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(HotelContext context)
     {
         InitializeComponent();
-        // Говорим окну, что его мозг — это MainWindowViewModel
-        DataContext = new MainWindowViewModel();
+        DataContext = new MainWindowViewModel(context);
     }
 }
