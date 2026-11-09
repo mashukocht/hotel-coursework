@@ -2,8 +2,52 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
         x:Class="Hotel.PL.MainWindow"
-        Title="Hotel.PL">
-    Welcome to Avalonia!
+        Title="Гостиничный комплекс"
+        Width="1100" Height="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F5">
+    
+    <Grid ColumnDefinitions="200, *">
+        <!-- Левая панель навигации -->
+        <Border Grid.Column="0" Background="#2C3E50">
+            <StackPanel Margin="0,20,0,0">
+                <TextBlock Text="Меню" Foreground="White" FontSize="20" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                
+                <!-- Кнопки вкладок (пока просто текст, позже сделаем команды) -->
+                <Button Content="Брони" Background="Transparent" Foreground="White" 
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
+                        Padding="20,10" FontSize="16" BorderThickness="0"/>
+                <Button Content="Гости" Background="Transparent" Foreground="White" 
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
+                        Padding="20,10" FontSize="16" BorderThickness="0"/>
+                <Button Content="Номера" Background="Transparent" Foreground="White" 
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
+                        Padding="20,10" FontSize="16" BorderThickness="0"/>
+                <Button Content="Уборка" Background="Transparent" Foreground="White" 
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
+                        Padding="20,10" FontSize="16" BorderThickness="0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Правая рабочая область -->
+        <Grid Grid.Column="1" RowDefinitions="Auto, *">
+            <!-- Шапка -->
+            <Border Grid.Row="0" Background="White" Padding="20" BoxShadow="0 2 5 0 #20000000">
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Гостиничный комплекс 'БАРС'" FontSize="22" FontWeight="Bold" Foreground="#2C3E50" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="Выйти" Background="#E74C3C" Foreground="White" Padding="15,5"/>
+                </Grid>
+            </Border>
+
+            <!-- Контент (пока заглушка) -->
+            <Border Grid.Row="1" Margin="20" Background="White" CornerRadius="8" BoxShadow="0 2 10 0 #10000000">
+                <TextBlock Text="Здесь будет содержимое вкладки" 
+                           HorizontalAlignment="Center" VerticalAlignment="Center" 
+                           FontSize="20" Foreground="#7F8C8D"/>
+            </Border>
+        </Grid>
+    </Grid>
 </Window>
