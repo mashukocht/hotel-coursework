@@ -30,7 +30,12 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowBookings() => ShowPlaceholder("Здесь будет список БРОНЕЙ");
+    private void ShowBookings()
+    {
+        var bookingsVm = new BookingsViewModel(_context);
+        bookingsVm.LoadBookingsCommand.Execute(null);
+        CurrentPage = new Views.BookingsView { DataContext = bookingsVm };
+    }
 
     [RelayCommand]
     private void ShowGuests()
