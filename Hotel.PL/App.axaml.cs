@@ -26,7 +26,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = _serviceProvider!.GetRequiredService<MainWindow>();
+            desktop.MainWindow = new Views.LoginWindow();
         }
 
         base.OnFrameworkInitializationCompleted();

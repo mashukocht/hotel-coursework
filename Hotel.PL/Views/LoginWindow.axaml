@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Hotel.PL.ViewModels"
+        x:Class="Hotel.PL.Views.LoginWindow"
+        x:DataType="vm:LoginViewModel"
+        Title="Вход в систему"
+        Width="1200" Height="700"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False">
+
+    <Grid>
+        <!-- Фоновая картинка -->
+        <Image Source="avares://Hotel.PL/Assets/bars.jpg" Stretch="UniformToFill"/>
+        
+        <!-- Затемнение поверх картинки, чтобы текст читался -->
+        <Border Background="#80000000"/>
+
+        <!-- Контент по центру -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
+            <TextBlock Text="Гостиничный комплекс «БАРС»" 
+                       FontSize="48" FontWeight="Bold" Foreground="White" 
+                       HorizontalAlignment="Center" TextAlignment="Center"/>
+            
+            <TextBlock Text="Добро пожаловать!" 
+                       FontSize="24" Foreground="#ECF0F1" 
+                       HorizontalAlignment="Center"/>
+
+            <Button Content="Войти в систему" 
+                    HorizontalAlignment="Center" Width="250" Height="50"
+                    FontSize="20" Background="#27AE60" Foreground="White"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Command="{Binding LoginCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>

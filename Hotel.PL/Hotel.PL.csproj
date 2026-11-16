@@ -25,4 +25,9 @@
     <ProjectReference Include="..\Hotel.BLL\Hotel.BLL.csproj" />
     <ProjectReference Include="..\Hotel.Interfaces\Hotel.Interfaces.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
 </Project>
