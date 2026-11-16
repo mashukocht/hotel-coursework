@@ -46,6 +46,63 @@ public partial class BookingsViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private async Task CheckInAsync(BookingDto? bookingDto)
+    {
+        if (bookingDto == null) return;
+        
+        var booking = await _context.Bookings
+            .Include(b => b.Room)
+            .FirstOrDefaultAsync(b => b.BookingId == bookingDto.BookingId);
+            
+        if (booking == null || booking.Room == null) return;
+
+        // Проверка: номер должен быть чистым!
+        if (booking.Room.CleanStatus == CleanStatus.Dirty)
+        {
+            System.Console.WriteLine("ОШИБКА: Нельзя заселить в грязный номер! Сначала нужна уборка.");
+            return; 
+        }
+
+        booking.Status = BookingStatus.CheckedIn;
+        booking.Room.OccupancyStatus = RoomStatus.Occupied;
+        
+        await _context.SaveChangesAsync();
+        await LoadBookingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task CheckOutAsync(BookingDto? bookingDto)
+    {
+        if (bookingDto == null) return;
+        
+        var booking = await _context.Bookings
+            .Include(b => b.Room)
+            .FirstOrDefaultAsync(b => b.BookingId == bookingDto.BookingId);
+            
+        if (booking == null || booking.Room == null) return;
+
+        booking.Status = BookingStatus.CheckedOut;
+        
+        // После выезда номер становится свободным, но грязным
+        booking.Room.OccupancyStatus = RoomStatus.Free;
+        booking.Room.CleanStatus = CleanStatus.Dirty;
+        
+        await _context.SaveChangesAsync();
+        await LoadBookingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task CreateBookingAsync()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var window = new Views.BookingEditWindow(_context);
+            await window.ShowDialog(desktop.MainWindow!);
+            await LoadBookingsAsync();
+        }
+    }
+
     private static string TranslateStatus(BookingStatus status) => status switch
     {
         BookingStatus.Booked => "Забронирован",
@@ -54,16 +111,4 @@ public partial class BookingsViewModel : ObservableObject
         BookingStatus.Cancelled => "Отменен",
         _ => status.ToString()
     };
-
-        [RelayCommand]
-    private async Task CreateBookingAsync()
-    {
-        // Находим текущее окно (костыль для Avalonia, чтобы открыть диалог)
-        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            var window = new Views.BookingEditWindow(_context);
-            await window.ShowDialog(desktop.MainWindow!);
-            await LoadBookingsAsync(); // Обновляем список после закрытия окна
-        }
-    }
 }

@@ -11,4 +11,8 @@ public class BookingDto
     public DateTime CheckOutDate { get; set; }
     public string Status { get; set; } = "";
     public decimal TotalPrice { get; set; }
+
+    // Свойства для управления видимостью кнопок в интерфейсе
+    public bool IsCanCheckIn => Status == "Забронирован";
+    public bool IsCanCheckOut => Status == "Заселен";
 }
