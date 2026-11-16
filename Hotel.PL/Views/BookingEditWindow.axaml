@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Hotel.PL.ViewModels"
+        x:Class="Hotel.PL.Views.BookingEditWindow"
+        x:DataType="vm:BookingEditViewModel"
+        Title="Создание брони"
+        Width="700" Height="550"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5F5F5">
+
+    <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*">
+        
+        <TextBlock Grid.Row="0" Text="Гость:" Margin="0,5" FontWeight="Bold" Foreground="Black"/>
+        <ComboBox Grid.Row="1" ItemsSource="{Binding Guests}" SelectedItem="{Binding SelectedGuest}" 
+                  DisplayMemberBinding="{Binding FullName}" Margin="0,0,0,10"/>
+
+        <TextBlock Grid.Row="2" Text="Номер:" Margin="0,5" FontWeight="Bold" Foreground="Black"/>
+        <ComboBox Grid.Row="3" ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}" 
+                  DisplayMemberBinding="{Binding RoomNumber}" Margin="0,0,0,10"/>
+
+        <Grid Grid.Row="4" ColumnDefinitions="*,*" Margin="0,5">
+            <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                <TextBlock Text="Дата заезда:" FontWeight="Bold" Foreground="Black" Margin="0,0,0,5"/>
+                <DatePicker SelectedDate="{Binding CheckInDate}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                <TextBlock Text="Дата выезда:" FontWeight="Bold" Foreground="Black" Margin="0,0,0,5"/>
+                <DatePicker SelectedDate="{Binding CheckOutDate}"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="5" Background="White" CornerRadius="5" Padding="15" Margin="0,15,0,0">
+            <StackPanel>
+                <TextBlock Text="Итоговая стоимость:" FontWeight="Bold" Foreground="Black"/>
+                <TextBlock Text="{Binding TotalPrice, StringFormat={}{0:F2} руб.}" FontSize="24" Foreground="#27AE60" FontWeight="Bold"/>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#E74C3C" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="10">
+            <Button Content="Отмена" Width="100" Background="#95A5A6" Foreground="White" Command="{Binding CloseCommand}"/>
+            <Button Content="Забронировать" Width="150" Background="#27AE60" Foreground="White"
+                    Command="{Binding SaveBookingCommand}" IsEnabled="{Binding IsRoomAvailable}"/>
+        </StackPanel>
+    </Grid>
+</Window>

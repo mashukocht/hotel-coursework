@@ -54,4 +54,16 @@ public partial class BookingsViewModel : ObservableObject
         BookingStatus.Cancelled => "Отменен",
         _ => status.ToString()
     };
+
+        [RelayCommand]
+    private async Task CreateBookingAsync()
+    {
+        // Находим текущее окно (костыль для Avalonia, чтобы открыть диалог)
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var window = new Views.BookingEditWindow(_context);
+            await window.ShowDialog(desktop.MainWindow!);
+            await LoadBookingsAsync(); // Обновляем список после закрытия окна
+        }
+    }
 }

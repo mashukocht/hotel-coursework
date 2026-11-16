@@ -4,15 +4,16 @@
              x:Class="Hotel.PL.Views.BookingsView"
              x:DataType="vm:BookingsViewModel">
 
-    <Grid RowDefinitions="Auto, *" Margin="15">
-
+    <Grid RowDefinitions="Auto, Auto, *" Margin="15">
+        <!-- Панель кнопок -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
             <Button Content="Обновить список" Command="{Binding LoadBookingsCommand}" 
                     Background="#3498DB" Foreground="White" Padding="15,5"/>
-            <Button Content="Создать бронь" 
+            <Button Content="Создать бронь" Command="{Binding CreateBookingCommand}"
                     Background="#27AE60" Foreground="White" Padding="15,5"/>
         </StackPanel>
 
+        <!-- Заголовки таблицы -->
         <Grid Grid.Row="1" ColumnDefinitions="2*, 80, 100, 100, 120, 120" Margin="0,0,0,5">
             <TextBlock Grid.Column="0" Text="Гость" FontWeight="Bold" Foreground="#2C3E50"/>
             <TextBlock Grid.Column="1" Text="Номер" FontWeight="Bold" Foreground="#2C3E50"/>
@@ -22,6 +23,7 @@
             <TextBlock Grid.Column="5" Text="Сумма" FontWeight="Bold" Foreground="#2C3E50"/>
         </Grid>
 
+        <!-- Список броней (ListBox вместо DataGrid для стабильности) -->
         <ListBox Grid.Row="2" ItemsSource="{Binding Bookings}" 
                  Background="White" BorderBrush="#DDDDDD" BorderThickness="1">
             <ListBox.ItemTemplate>

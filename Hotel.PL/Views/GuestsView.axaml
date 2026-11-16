@@ -7,7 +7,7 @@
     <Grid RowDefinitions="Auto, *" Margin="15">
         <!-- Панель поиска -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
-            <TextBox Text="{Binding SearchText}" Watermark="Поиск по ФИО или телефону..." Width="300"/>
+            <TextBox Text="{Binding SearchText}" PlaceholderText="Поиск по ФИО или телефону..." Width="300"/>
             <Button Content="Найти" Command="{Binding LoadGuestsCommand}" 
                     Background="#3498DB" Foreground="White" Padding="15,5"/>
             <Button Content="Сбросить" Command="{Binding LoadGuestsCommand}" 
