@@ -95,11 +95,15 @@ public partial class BookingsViewModel : ObservableObject
     [RelayCommand]
     private async Task CreateBookingAsync()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow
+            : null;
+
+        if (mainWindow != null)
         {
             var window = new Views.BookingEditWindow(_context);
-            await window.ShowDialog(desktop.MainWindow!);
-            await LoadBookingsAsync();
+            await window.ShowDialog(mainWindow);
+            await LoadBookingsAsync(); 
         }
     }
 

@@ -38,9 +38,10 @@
         </Border>
 
         <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="10">
-            <Button Content="Отмена" Width="100" Background="#95A5A6" Foreground="White" Command="{Binding CloseCommand}"/>
+            <Button Content="Отмена" Width="100" Background="#95A5A6" Foreground="White" Command="{Binding CloseCommand}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
             <Button Content="Забронировать" Width="150" Background="#27AE60" Foreground="White"
-                    Command="{Binding SaveBookingCommand}" IsEnabled="{Binding IsRoomAvailable}"/>
+                    Command="{Binding SaveBookingCommand}" IsEnabled="{Binding IsRoomAvailable}"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
         </StackPanel>
     </Grid>
 </Window>
