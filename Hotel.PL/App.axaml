@@ -2,13 +2,29 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Hotel.PL.App"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+        
+        <!-- Убираем белый фон при наведении на кнопки -->
         <Style Selector="Button:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+        </Style>
+        
+        <!-- Убираем белый фон при наведении на CheckBox -->
+        <Style Selector="CheckBox:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- Делаем выпадающий список AutoCompleteBox белым с черным текстом -->
+        <Style Selector="AutoCompleteBox ListBoxItem">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="AutoCompleteBox ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E0E0E0" />
+            <Setter Property="Foreground" Value="Black" />
         </Style>
     </Application.Styles>
 </Application>

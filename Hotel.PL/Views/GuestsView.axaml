@@ -5,24 +5,39 @@
              x:DataType="vm:GuestsViewModel">
     
     <Grid RowDefinitions="Auto, *" Margin="15">
-        <!-- Панель поиска -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
-            <TextBox Text="{Binding SearchText}" PlaceholderText="Поиск по ФИО или телефону..." Width="300"/>
-            <Button Content="Найти" Command="{Binding LoadGuestsCommand}" 
-                    Background="#3498DB" Foreground="White" Padding="15,5"/>
-            <Button Content="Сбросить" Command="{Binding LoadGuestsCommand}" 
-                    Background="#95A5A6" Foreground="White" Padding="15,5"/>
+            <TextBox Text="{Binding SearchText}" PlaceholderText="Поиск по ФИО или телефону..." Width="250"/>
+            <ComboBox SelectedIndex="{Binding SelectedFilterIndex}" Width="200">
+                <ComboBoxItem>Все гости</ComboBoxItem>
+                <ComboBoxItem>Сейчас в гостинице</ComboBoxItem>
+                <ComboBoxItem>С бронями на будущее</ComboBoxItem>
+                <ComboBoxItem>Выехали</ComboBoxItem>
+            </ComboBox>
+            <Button Content="Новый гость" Command="{Binding CreateGuestCommand}" 
+                    Background="#27AE60" Foreground="White" Padding="15,5"/>
         </StackPanel>
 
-        <!-- Таблица гостей -->
         <DataGrid Grid.Row="1" ItemsSource="{Binding Guests}" 
                   AutoGenerateColumns="False" IsReadOnly="True"
                   GridLinesVisibility="Horizontal"
                   Foreground="Black" Background="White">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="*"/>
-                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="200"/>
+                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="250"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
+                <DataGridTextColumn Header="Номер" Binding="{Binding RoomNumber}" Width="80"/>
+                
+                <!-- Кнопка "Изменить" -->
+                <DataGridTemplateColumn Header="Действие" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Изменить" 
+                                    Command="{Binding $parent[DataGrid].DataContext.EditGuestCommand}"
+                                    CommandParameter="{Binding}"
+                                    Background="#3498DB" Foreground="White" Padding="8,3" Margin="2"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

@@ -46,7 +46,12 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowCleaning() => ShowPlaceholder("Здесь будет список УБОРКИ");
+    private void ShowCleaning()
+    {
+        var cleaningVm = new CleaningViewModel(_context);
+        cleaningVm.LoadDirtyRoomsCommand.Execute(null); // Загружаем список сразу
+        CurrentPage = new Views.CleaningView { DataContext = cleaningVm };
+    }
 
     private void ShowPlaceholder(string text)
     {

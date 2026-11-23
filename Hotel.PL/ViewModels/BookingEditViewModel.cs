@@ -6,6 +6,7 @@ using Hotel.DomainModel.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -15,32 +16,23 @@ public partial class BookingEditViewModel : ObservableObject
 {
     private readonly HotelContext _context;
 
-    // Списки для выпадающих меню
     public ObservableCollection<Guest> Guests { get; } = new();
-    public ObservableCollection<Room> Rooms { get; } = new();
+    [ObservableProperty] private Guest? _selectedGuest;
 
-    // Выбранные значения
-    [ObservableProperty]
-    private Guest? _selectedGuest;
+    public ObservableCollection<RoomType> RoomTypes { get; } = new();
+    [ObservableProperty] private RoomType? _selectedRoomType;
 
-    [ObservableProperty]
-    private Room? _selectedRoom;
+    public ObservableCollection<Room> AvailableRooms { get; } = new();
+    [ObservableProperty] private Room? _selectedRoom;
 
-    [ObservableProperty]
-    private DateTimeOffset? _checkInDate = DateTimeOffset.Now;
+    [ObservableProperty] private DateTimeOffset? _checkInDate = DateTimeOffset.Now;
+    [ObservableProperty] private DateTimeOffset? _checkOutDate = DateTimeOffset.Now.AddDays(1);
 
-    [ObservableProperty]
-    private DateTimeOffset? _checkOutDate = DateTimeOffset.Now.AddDays(1);
+    public ObservableCollection<Service> Services { get; } = new();
 
-    // Результаты
-    [ObservableProperty]
-    private decimal _totalPrice;
-
-    [ObservableProperty]
-    private string _errorMessage = "";
-
-    [ObservableProperty]
-    private bool _isRoomAvailable = true;
+    [ObservableProperty] private decimal _totalPrice;
+    [ObservableProperty] private string _errorMessage = "";
+    [ObservableProperty] private bool _isRoomAvailable = true;
 
     public event Action? OnBookingCreated;
 
@@ -55,18 +47,42 @@ public partial class BookingEditViewModel : ObservableObject
         var guests = await _context.Guests.ToListAsync();
         foreach (var g in guests) Guests.Add(g);
 
-        var rooms = await _context.Rooms.Include(r => r.RoomType).ToListAsync();
-        foreach (var r in rooms) Rooms.Add(r);
+        var types = await _context.RoomTypes.ToListAsync();
+        foreach (var t in types) RoomTypes.Add(t);
+
+        var services = await _context.Services.ToListAsync();
+        foreach (var s in services) 
+        {
+            s.IsSelected = false;
+            s.IsPerDay = s.Name == "Завтрак" || s.Name == "Парковка"; 
+            s.DisplayPrice = s.IsPerDay ? $"{s.Price:F0} руб. × 1 дн. = {s.Price:F0} руб." : $"{s.Price:F0} руб.";
+            
+            // Подписываемся на изменение галочки, чтобы сразу пересчитать цену
+            s.PropertyChanged += (sender, args) =>
+            {
+                if (args.PropertyName == nameof(Service.IsSelected))
+                {
+                    UpdatePrice();
+                }
+            };
+
+            Services.Add(s);
+        }
     }
 
-    // Этот метод срабатывает, когда меняется номер, дата заезда или выезда
-    partial void OnSelectedRoomChanged(Room? value) => UpdatePriceAndAvailability();
-    partial void OnCheckInDateChanged(DateTimeOffset? value) => UpdatePriceAndAvailability();
-    partial void OnCheckOutDateChanged(DateTimeOffset? value) => UpdatePriceAndAvailability();
+    partial void OnSelectedRoomTypeChanged(RoomType? value) => _ = UpdateAvailableRoomsAsync();
+    partial void OnCheckInDateChanged(DateTimeOffset? value) => _ = UpdateAvailableRoomsAsync();
+    partial void OnCheckOutDateChanged(DateTimeOffset? value) => _ = UpdateAvailableRoomsAsync();
+    partial void OnSelectedRoomChanged(Room? value) => UpdatePrice();
 
-    private async void UpdatePriceAndAvailability()
+    private async Task UpdateAvailableRoomsAsync()
     {
-        if (SelectedRoom == null || CheckInDate == null || CheckOutDate == null)
+        AvailableRooms.Clear();
+        SelectedRoom = null;
+        TotalPrice = 0;
+        ErrorMessage = "";
+
+        if (SelectedRoomType == null || CheckInDate == null || CheckOutDate == null)
             return;
 
         var checkIn = DateTime.SpecifyKind(CheckInDate.Value.DateTime.Date, DateTimeKind.Utc);
@@ -76,32 +92,65 @@ public partial class BookingEditViewModel : ObservableObject
         {
             ErrorMessage = "Дата выезда должна быть позже даты заезда.";
             IsRoomAvailable = false;
+            return;
+        }
+
+        var rooms = await _context.Rooms
+            .Where(r => r.TypeId == SelectedRoomType.TypeId)
+            .Where(r => r.OccupancyStatus != RoomStatus.Repair)
+            .Where(r => !_context.Bookings.Any(b =>
+                b.RoomId == r.RoomId &&
+                b.Status != BookingStatus.Cancelled &&
+                b.CheckInDate < checkOut && b.CheckOutDate > checkIn))
+            .ToListAsync();
+
+        foreach (var room in rooms) AvailableRooms.Add(room);
+
+        if (AvailableRooms.Count == 0)
+        {
+            ErrorMessage = "Нет свободных номеров данного типа на выбранные даты.";
+            IsRoomAvailable = false;
+        }
+        else
+        {
+            IsRoomAvailable = true;
+            SelectedRoom = AvailableRooms[0];
+        }
+    }
+
+    private void UpdatePrice()
+    {
+        if (SelectedRoom == null || CheckInDate == null || CheckOutDate == null)
+        {
             TotalPrice = 0;
             return;
         }
 
-        try
-        {
-            // 1. Проверка пересечения дат
-            bool isBusy = await _context.Bookings.AnyAsync(b =>
-                b.RoomId == SelectedRoom.RoomId &&
-                b.Status != BookingStatus.Cancelled &&
-                b.CheckInDate < checkOut && b.CheckOutDate > checkIn);
+        var checkIn = CheckInDate.Value.DateTime.Date;
+        var checkOut = CheckOutDate.Value.DateTime.Date;
+        int nights = (checkOut - checkIn).Days;
+        if (nights <= 0) nights = 0;
 
-            IsRoomAvailable = !isBusy;
-            ErrorMessage = isBusy ? "Этот номер уже занят на выбранные даты!" : "";
+        decimal roomPrice = (SelectedRoom.RoomType?.PricePerNight ?? 0) * nights;
 
-            // 2. Расчет стоимости
-            int nights = (checkOut - checkIn).Days;
-            decimal pricePerNight = SelectedRoom.RoomType?.PricePerNight ?? 0;
-            TotalPrice = nights * pricePerNight;
-        }
-        catch (Exception ex)
+        decimal servicesPrice = 0;
+        foreach (var service in Services)
         {
-            ErrorMessage = $"Ошибка проверки: {ex.Message}";
-            IsRoomAvailable = false;
-            TotalPrice = 0;
+            if (service.IsPerDay)
+                service.DisplayPrice = $"{service.Price:F0} руб. × {nights} дн. = {service.Price * nights:F0} руб.";
+            else
+                service.DisplayPrice = $"{service.Price:F0} руб.";
+
+            if (service.IsSelected)
+            {
+                if (service.IsPerDay)
+                    servicesPrice += service.Price * nights;
+                else
+                    servicesPrice += service.Price;
+            }
         }
+
+        TotalPrice = roomPrice + servicesPrice;
     }
 
     [RelayCommand]
@@ -119,7 +168,7 @@ public partial class BookingEditViewModel : ObservableObject
             Status = BookingStatus.Booked,
             TotalPrice = TotalPrice,
             GuestsCount = 1,
-            UserId = 1 // Пока хардкод, потом возьмем из авторизации
+            UserId = 1
         };
 
         _context.Bookings.Add(booking);
@@ -128,13 +177,11 @@ public partial class BookingEditViewModel : ObservableObject
         OnBookingCreated?.Invoke();
     }
 
-        [RelayCommand]
+    [RelayCommand]
     private void Close()
     {
-        // Закрываем текущее окно
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Находим окно, в котором находится эта ViewModel, и закрываем его
             foreach (var window in desktop.Windows)
             {
                 if (window.DataContext == this)
