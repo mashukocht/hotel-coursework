@@ -52,20 +52,30 @@ public partial class BookingsViewModel : ObservableObject
         if (bookingDto == null) return;
         
         var booking = await _context.Bookings
-            .Include(b => b.Room)
             .FirstOrDefaultAsync(b => b.BookingId == bookingDto.BookingId);
             
-        if (booking == null || booking.Room == null) return;
+        if (booking == null) return;
 
-        // Проверка: номер должен быть чистым!
-        if (booking.Room.CleanStatus == CleanStatus.Dirty)
+        // Ищем первый свободный номер нужного типа на эти даты
+        var room = await _context.Rooms
+            .Where(r => r.TypeId == booking.RoomTypeId)
+            .Where(r => r.OccupancyStatus != RoomStatus.Repair && r.CleanStatus == CleanStatus.Clean)
+            .Where(r => !_context.Bookings.Any(b =>
+                b.RoomId == r.RoomId &&
+                b.Status != BookingStatus.Cancelled &&
+                b.CheckInDate < booking.CheckOutDate && b.CheckOutDate > booking.CheckInDate))
+            .FirstOrDefaultAsync();
+
+        if (room == null)
         {
-            System.Console.WriteLine("ОШИБКА: Нельзя заселить в грязный номер! Сначала нужна уборка.");
-            return; 
+            System.Console.WriteLine("ОШИБКА: Нет свободных чистых номеров данного типа на выбранные даты!");
+            return;
         }
 
+        // Привязываем номер к брони и заселяем
+        booking.RoomId = room.RoomId;
         booking.Status = BookingStatus.CheckedIn;
-        booking.Room.OccupancyStatus = RoomStatus.Occupied;
+        room.OccupancyStatus = RoomStatus.Occupied;
         
         await _context.SaveChangesAsync();
         await LoadBookingsAsync();

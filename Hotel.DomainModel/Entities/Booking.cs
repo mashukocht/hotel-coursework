@@ -33,10 +33,13 @@ public class Booking
     public Guest? Guest { get; set; }
 
     [Column("room_id")]
-    public int RoomId { get; set; }
+    public int? RoomId { get; set; }
 
     [ForeignKey("RoomId")]
     public Room? Room { get; set; }
+
+    [Column("room_type_id")]
+    public int? RoomTypeId { get; set; }
 
     [Column("user_id")]
     public int UserId { get; set; }

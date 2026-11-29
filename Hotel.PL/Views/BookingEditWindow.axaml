@@ -43,11 +43,6 @@
         <ComboBox Grid.Row="4" ItemsSource="{Binding RoomTypes}" SelectedItem="{Binding SelectedRoomType}" 
                   DisplayMemberBinding="{Binding Name}" Margin="0,0,0,10"/>
 
-        <!-- Доступные номера -->
-        <TextBlock Grid.Row="5" Text="Доступные номера:" FontWeight="Bold" Foreground="Black" Margin="0,5"/>
-        <ComboBox Grid.Row="6" ItemsSource="{Binding AvailableRooms}" SelectedItem="{Binding SelectedRoom}" 
-                  DisplayMemberBinding="{Binding RoomNumber}" Margin="0,0,0,10"/>
-
         <!-- Доп. услуги и Итоговая сумма -->
         <Grid Grid.Row="7" ColumnDefinitions="*, *">
             <!-- Левая колонка: Услуги -->

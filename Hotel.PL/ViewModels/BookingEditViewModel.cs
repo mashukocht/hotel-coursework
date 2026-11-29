@@ -6,7 +6,6 @@ using Hotel.DomainModel.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -21,9 +20,6 @@ public partial class BookingEditViewModel : ObservableObject
 
     public ObservableCollection<RoomType> RoomTypes { get; } = new();
     [ObservableProperty] private RoomType? _selectedRoomType;
-
-    public ObservableCollection<Room> AvailableRooms { get; } = new();
-    [ObservableProperty] private Room? _selectedRoom;
 
     [ObservableProperty] private DateTimeOffset? _checkInDate = DateTimeOffset.Now;
     [ObservableProperty] private DateTimeOffset? _checkOutDate = DateTimeOffset.Now.AddDays(1);
@@ -56,31 +52,23 @@ public partial class BookingEditViewModel : ObservableObject
             s.IsSelected = false;
             s.IsPerDay = s.Name == "Завтрак" || s.Name == "Парковка"; 
             s.DisplayPrice = s.IsPerDay ? $"{s.Price:F0} руб. × 1 дн. = {s.Price:F0} руб." : $"{s.Price:F0} руб.";
-            
-            // Подписываемся на изменение галочки, чтобы сразу пересчитать цену
             s.PropertyChanged += (sender, args) =>
             {
-                if (args.PropertyName == nameof(Service.IsSelected))
-                {
-                    UpdatePrice();
-                }
+                if (args.PropertyName == nameof(Service.IsSelected)) UpdatePrice();
             };
-
             Services.Add(s);
         }
     }
 
-    partial void OnSelectedRoomTypeChanged(RoomType? value) => _ = UpdateAvailableRoomsAsync();
-    partial void OnCheckInDateChanged(DateTimeOffset? value) => _ = UpdateAvailableRoomsAsync();
-    partial void OnCheckOutDateChanged(DateTimeOffset? value) => _ = UpdateAvailableRoomsAsync();
-    partial void OnSelectedRoomChanged(Room? value) => UpdatePrice();
+    partial void OnSelectedRoomTypeChanged(RoomType? value) => _ = CheckAvailabilityAsync();
+    partial void OnCheckInDateChanged(DateTimeOffset? value) => _ = CheckAvailabilityAsync();
+    partial void OnCheckOutDateChanged(DateTimeOffset? value) => _ = CheckAvailabilityAsync();
 
-    private async Task UpdateAvailableRoomsAsync()
+    private async Task CheckAvailabilityAsync()
     {
-        AvailableRooms.Clear();
-        SelectedRoom = null;
         TotalPrice = 0;
         ErrorMessage = "";
+        IsRoomAvailable = false;
 
         if (SelectedRoomType == null || CheckInDate == null || CheckOutDate == null)
             return;
@@ -91,36 +79,31 @@ public partial class BookingEditViewModel : ObservableObject
         if (checkOut <= checkIn)
         {
             ErrorMessage = "Дата выезда должна быть позже даты заезда.";
-            IsRoomAvailable = false;
             return;
         }
 
-        var rooms = await _context.Rooms
+        // Проверяем, есть ли ХОТЯ БЫ ОДИН свободный номер этого типа
+        bool hasRooms = await _context.Rooms
             .Where(r => r.TypeId == SelectedRoomType.TypeId)
             .Where(r => r.OccupancyStatus != RoomStatus.Repair)
-            .Where(r => !_context.Bookings.Any(b =>
+            .AnyAsync(r => !_context.Bookings.Any(b =>
                 b.RoomId == r.RoomId &&
                 b.Status != BookingStatus.Cancelled &&
-                b.CheckInDate < checkOut && b.CheckOutDate > checkIn))
-            .ToListAsync();
+                b.CheckInDate < checkOut && b.CheckOutDate > checkIn));
 
-        foreach (var room in rooms) AvailableRooms.Add(room);
-
-        if (AvailableRooms.Count == 0)
+        if (!hasRooms)
         {
             ErrorMessage = "Нет свободных номеров данного типа на выбранные даты.";
-            IsRoomAvailable = false;
+            return;
         }
-        else
-        {
-            IsRoomAvailable = true;
-            SelectedRoom = AvailableRooms[0];
-        }
+
+        IsRoomAvailable = true;
+        UpdatePrice();
     }
 
     private void UpdatePrice()
     {
-        if (SelectedRoom == null || CheckInDate == null || CheckOutDate == null)
+        if (SelectedRoomType == null || CheckInDate == null || CheckOutDate == null)
         {
             TotalPrice = 0;
             return;
@@ -131,7 +114,7 @@ public partial class BookingEditViewModel : ObservableObject
         int nights = (checkOut - checkIn).Days;
         if (nights <= 0) nights = 0;
 
-        decimal roomPrice = (SelectedRoom.RoomType?.PricePerNight ?? 0) * nights;
+        decimal roomPrice = SelectedRoomType.PricePerNight * nights;
 
         decimal servicesPrice = 0;
         foreach (var service in Services)
@@ -142,12 +125,7 @@ public partial class BookingEditViewModel : ObservableObject
                 service.DisplayPrice = $"{service.Price:F0} руб.";
 
             if (service.IsSelected)
-            {
-                if (service.IsPerDay)
-                    servicesPrice += service.Price * nights;
-                else
-                    servicesPrice += service.Price;
-            }
+                servicesPrice += service.IsPerDay ? service.Price * nights : service.Price;
         }
 
         TotalPrice = roomPrice + servicesPrice;
@@ -156,13 +134,14 @@ public partial class BookingEditViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveBookingAsync()
     {
-        if (SelectedGuest == null || SelectedRoom == null || !IsRoomAvailable)
+        if (SelectedGuest == null || SelectedRoomType == null || !IsRoomAvailable)
             return;
 
         var booking = new Booking
         {
             GuestId = SelectedGuest.GuestId,
-            RoomId = SelectedRoom.RoomId,
+            RoomId = null, // Номер пока не назначен
+            RoomTypeId = SelectedRoomType.TypeId,
             CheckInDate = DateTime.SpecifyKind(CheckInDate!.Value.DateTime.Date, DateTimeKind.Utc),
             CheckOutDate = DateTime.SpecifyKind(CheckOutDate!.Value.DateTime.Date, DateTimeKind.Utc),
             Status = BookingStatus.Booked,
