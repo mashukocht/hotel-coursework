@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System;
 
 namespace Hotel.PL.ViewModels;
 
@@ -51,34 +52,47 @@ public partial class BookingsViewModel : ObservableObject
     {
         if (bookingDto == null) return;
         
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.BookingId == bookingDto.BookingId);
-            
-        if (booking == null) return;
-
-        // Ищем первый свободный номер нужного типа на эти даты
-        var room = await _context.Rooms
-            .Where(r => r.TypeId == booking.RoomTypeId)
-            .Where(r => r.OccupancyStatus != RoomStatus.Repair && r.CleanStatus == CleanStatus.Clean)
-            .Where(r => !_context.Bookings.Any(b =>
-                b.RoomId == r.RoomId &&
-                b.Status != BookingStatus.Cancelled &&
-                b.CheckInDate < booking.CheckOutDate && b.CheckOutDate > booking.CheckInDate))
-            .FirstOrDefaultAsync();
-
-        if (room == null)
+        try
         {
-            System.Console.WriteLine("ОШИБКА: Нет свободных чистых номеров данного типа на выбранные даты!");
-            return;
-        }
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.BookingId == bookingDto.BookingId);
+                
+            if (booking == null) return;
 
-        // Привязываем номер к брони и заселяем
-        booking.RoomId = room.RoomId;
-        booking.Status = BookingStatus.CheckedIn;
-        room.OccupancyStatus = RoomStatus.Occupied;
-        
-        await _context.SaveChangesAsync();
-        await LoadBookingsAsync();
+            // Конвертируем даты в UTC для Postgres
+            var checkIn = DateTime.SpecifyKind(booking.CheckInDate, DateTimeKind.Utc);
+            var checkOut = DateTime.SpecifyKind(booking.CheckOutDate, DateTimeKind.Utc);
+
+            // Ищем первый свободный ЧИСТЫЙ номер нужного типа на эти даты
+            var room = await _context.Rooms
+                .Where(r => r.TypeId == booking.RoomTypeId)
+                .Where(r => r.OccupancyStatus != RoomStatus.Repair && r.CleanStatus == CleanStatus.Clean)
+                .Where(r => !_context.Bookings.Any(b =>
+                    b.RoomId == r.RoomId &&
+                    b.Status != BookingStatus.Cancelled &&
+                    b.CheckInDate < checkOut && b.CheckOutDate > checkIn))
+                .FirstOrDefaultAsync();
+
+            if (room == null)
+            {
+                // Вместо вылета приложения — просто выводим сообщение в консоль
+                System.Console.WriteLine("ОШИБКА: Нет свободных чистых номеров данного типа на выбранные даты!");
+                return;
+            }
+
+            // Привязываем номер к брони и заселяем
+            booking.RoomId = room.RoomId;
+            booking.Status = BookingStatus.CheckedIn;
+            room.OccupancyStatus = RoomStatus.Occupied;
+            
+            await _context.SaveChangesAsync();
+            await LoadBookingsAsync();
+        }
+        catch (Exception ex)
+        {
+            // Если что-то пошло не так — показываем ошибку, но приложение не падает
+            System.Console.WriteLine($"Ошибка при заселении: {ex.Message}");
+        }
     }
 
     [RelayCommand]
