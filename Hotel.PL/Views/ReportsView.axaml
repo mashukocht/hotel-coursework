@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Hotel.PL.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             x:Class="Hotel.PL.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+
+    <Grid RowDefinitions="Auto, *" Margin="15">
+        <!-- Панель управления -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
+            <TextBlock Text="С:" VerticalAlignment="Center" Foreground="Black"/>
+            <DatePicker SelectedDate="{Binding DateFrom}" Width="150"/>
+            <TextBlock Text="По:" VerticalAlignment="Center" Foreground="Black"/>
+            <DatePicker SelectedDate="{Binding DateTo}" Width="150"/>
+            <Button Content="Обновить" Command="{Binding LoadAllChartsCommand}" 
+                    Background="#3498DB" Foreground="White" Padding="15,5"/>
+            <Button Content="Экспорт в PDF" Command="{Binding ExportToPdfCommand}" 
+                    Background="#27AE60" Foreground="White" Padding="15,5"/>
+        </StackPanel>
+
+        <!-- Три графика в ряд -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <!-- График 1: Выручка -->
+                <Border Background="White" CornerRadius="8" Padding="15" Width="450" Height="350">
+                    <Grid RowDefinitions="Auto, *">
+                        <TextBlock Text="Выручка по месяцам" FontWeight="Bold" Foreground="Black" Margin="0,0,0,10"/>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding RevenueSeries}" XAxes="{Binding RevenueXAxes}" LegendPosition="Bottom"/>
+                    </Grid>
+                </Border>
+
+                <!-- График 2: Популярность услуг -->
+                <Border Background="White" CornerRadius="8" Padding="15" Width="450" Height="350">
+                    <Grid RowDefinitions="Auto, *">
+                        <TextBlock Text="Популярность доп. услуг" FontWeight="Bold" Foreground="Black" Margin="0,0,0,10"/>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding ServicesSeries}" XAxes="{Binding ServicesXAxes}" LegendPosition="Bottom"/>
+                    </Grid>
+                </Border>
+
+                <!-- График 3: Загрузка по типам номеров -->
+                <Border Background="White" CornerRadius="8" Padding="15" Width="450" Height="350">
+                    <Grid RowDefinitions="Auto, *">
+                        <TextBlock Text="Брони по типам номеров" FontWeight="Bold" Foreground="Black" Margin="0,0,0,10"/>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding RoomTypesSeries}" XAxes="{Binding RoomTypesXAxes}" LegendPosition="Bottom"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -31,6 +31,8 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        
         var services = new ServiceCollection();
         
         services.AddDbContext<HotelContext>(options =>

@@ -58,4 +58,11 @@ public partial class MainWindowViewModel : ObservableObject
         CurrentPage = null; 
         CurrentPageText = text; 
     }
+
+    [RelayCommand]
+    private void ShowReports()
+    {
+        var reportsVm = new ReportsViewModel(_context);
+        CurrentPage = new Views.ReportsView { DataContext = reportsVm };
+    }
 }

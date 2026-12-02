@@ -37,6 +37,10 @@
                         Background="Transparent" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
+                <Button Content="Отчеты" Command="{Binding ShowReportsCommand}" 
+                        Background="Transparent" Foreground="White" 
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
+                        Padding="20,10" FontSize="16" BorderThickness="0"/>
             </StackPanel>
         </Border>
 
