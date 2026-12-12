@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Hotel.DAL.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Linq;
 
 namespace Hotel.PL.ViewModels;
 
@@ -64,5 +65,24 @@ public partial class MainWindowViewModel : ObservableObject
     {
         var reportsVm = new ReportsViewModel(_context);
         CurrentPage = new Views.ReportsView { DataContext = reportsVm };
+    }
+
+        [RelayCommand]
+    private void Logout()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var loginWindow = new Views.LoginWindow();
+            loginWindow.Show();
+            
+            // Закрываем все текущие окна (MainWindow)
+            foreach (var window in desktop.Windows.ToList())
+            {
+                if (window != loginWindow)
+                    window.Close();
+            }
+            
+            desktop.MainWindow = loginWindow;
+        }
     }
 }

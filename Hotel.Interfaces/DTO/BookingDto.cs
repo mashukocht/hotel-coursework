@@ -15,4 +15,5 @@ public class BookingDto
     // Свойства для управления видимостью кнопок в интерфейсе
     public bool IsCanCheckIn => Status == "Забронирован";
     public bool IsCanCheckOut => Status == "Заселен";
+    public bool IsCanCancel => Status == "Забронирован";
 }
