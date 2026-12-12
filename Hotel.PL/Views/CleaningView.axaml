@@ -12,10 +12,9 @@
         </StackPanel>
 
         <!-- Заголовки -->
-        <Grid Grid.Row="1" ColumnDefinitions="*, 100, 100" Margin="0,0,0,5">
+        <Grid Grid.Row="1" ColumnDefinitions="*, 130" Margin="0,0,0,5">
             <TextBlock Grid.Column="0" Text="Номер / Тип" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock Grid.Column="1" Text="Дата уборки" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock Grid.Column="2" Text="Действие" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Grid.Column="1" Text="Действие" FontWeight="Bold" Foreground="#2C3E50"/>
         </Grid>
 
         <!-- Список грязных номеров -->
@@ -23,11 +22,10 @@
                  Background="White" BorderBrush="#DDDDDD" BorderThickness="1">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid ColumnDefinitions="*, 100, 100" Margin="0,8">
+                    <Grid ColumnDefinitions="*, 120" Margin="0,5">
                         <TextBlock Grid.Column="0" Text="{Binding RoomNumber, StringFormat='Номер {0}'}" Foreground="Black" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="{Binding LastCleanDate, StringFormat={}{0:dd.MM.yyyy}}" Foreground="Black" VerticalAlignment="Center"/>
                         
-                        <Button Grid.Column="2" Content="Убрано" 
+                        <Button Grid.Column="1" Content="Убрано" 
                                 Command="{Binding $parent[ListBox].DataContext.CleanRoomCommand}"
                                 CommandParameter="{Binding}"
                                 Background="#27AE60" Foreground="White" Padding="10,3" Margin="2"/>

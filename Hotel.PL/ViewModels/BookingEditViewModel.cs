@@ -82,18 +82,20 @@ public partial class BookingEditViewModel : ObservableObject
             return;
         }
 
-        // Проверяем, есть ли ХОТЯ БЫ ОДИН свободный номер этого типа
-        bool hasRooms = await _context.Rooms
-            .Where(r => r.TypeId == SelectedRoomType.TypeId)
-            .Where(r => r.OccupancyStatus != RoomStatus.Repair)
-            .AnyAsync(r => !_context.Bookings.Any(b =>
-                b.RoomId == r.RoomId &&
-                b.Status != BookingStatus.Cancelled &&
-                b.CheckInDate < checkOut && b.CheckOutDate > checkIn));
+        // 1. Сколько физических номеров этого типа есть в отеле
+        int totalRooms = await _context.Rooms
+            .CountAsync(r => r.TypeId == SelectedRoomType.TypeId && r.OccupancyStatus != RoomStatus.Repair);
 
-        if (!hasRooms)
+        // 2. Сколько активных броней на этот тип уже есть на эти даты
+        int bookedRooms = await _context.Bookings
+            .CountAsync(b => b.RoomTypeId == SelectedRoomType.TypeId &&
+                             b.Status != BookingStatus.Cancelled &&
+                             b.CheckInDate < checkOut && b.CheckOutDate > checkIn);
+
+        // 3. Проверяем
+        if (bookedRooms >= totalRooms)
         {
-            ErrorMessage = "Нет свободных номеров данного типа на выбранные даты.";
+            ErrorMessage = $"Нет свободных номеров типа «{SelectedRoomType.Name}» на выбранные даты. (Всего номеров: {totalRooms}, уже забронировано: {bookedRooms})";
             return;
         }
 
@@ -137,10 +139,11 @@ public partial class BookingEditViewModel : ObservableObject
         if (SelectedGuest == null || SelectedRoomType == null || !IsRoomAvailable)
             return;
 
+        // 1. Создаем бронь
         var booking = new Booking
         {
             GuestId = SelectedGuest.GuestId,
-            RoomId = null, // Номер пока не назначен
+            RoomId = null, // Номер не назначаем (выдадим при заселении)
             RoomTypeId = SelectedRoomType.TypeId,
             CheckInDate = DateTime.SpecifyKind(CheckInDate!.Value.DateTime.Date, DateTimeKind.Utc),
             CheckOutDate = DateTime.SpecifyKind(CheckOutDate!.Value.DateTime.Date, DateTimeKind.Utc),
@@ -151,8 +154,21 @@ public partial class BookingEditViewModel : ObservableObject
         };
 
         _context.Bookings.Add(booking);
-        await _context.SaveChangesAsync();
 
+        // 2. Сохраняем услуги в booking_services
+        foreach (var service in Services.Where(s => s.IsSelected))
+        {
+            var bookingService = new BookingService
+            {
+                Booking = booking, // Связываем с текущей бронью
+                ServiceId = service.ServiceId,
+                Quantity = 1, 
+                TotalPrice = service.IsPerDay ? service.Price * ((CheckOutDate!.Value.DateTime.Date - CheckInDate!.Value.DateTime.Date).Days) : service.Price
+            };
+            _context.BookingServices.Add(bookingService);
+        }
+
+        await _context.SaveChangesAsync();
         OnBookingCreated?.Invoke();
     }
 

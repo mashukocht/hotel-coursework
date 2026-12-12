@@ -61,6 +61,11 @@
                                     CommandParameter="{Binding}"
                                     Background="#E67E22" Foreground="White" Padding="8,3"
                                     IsVisible="{Binding IsCanCancel}"/>
+
+                            <Button Content="Инфо" 
+                                    Command="{Binding $parent[ListBox].DataContext.ShowBookingDetailsCommand}"
+                                    CommandParameter="{Binding}"
+                                    Background="#9B59B6" Foreground="White" Padding="8,3"/>
                         </StackPanel>
                     </Grid>
                 </DataTemplate>

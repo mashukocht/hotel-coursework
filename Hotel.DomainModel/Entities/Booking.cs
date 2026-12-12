@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Hotel.DomainModel.Enums;
@@ -41,9 +43,14 @@ public class Booking
     [Column("room_type_id")]
     public int? RoomTypeId { get; set; }
 
+    [ForeignKey("RoomTypeId")]
+    public RoomType? RoomType { get; set; }
+
     [Column("user_id")]
     public int UserId { get; set; }
 
     [ForeignKey("UserId")]
     public User? User { get; set; }
+
+    public ICollection<BookingService> BookingServices { get; set; } = new List<BookingService>();
 }

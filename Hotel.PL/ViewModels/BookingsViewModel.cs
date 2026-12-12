@@ -197,4 +197,20 @@ public partial class BookingsViewModel : ObservableObject
         BookingStatus.Cancelled => "Отменен",
         _ => status.ToString()
     };
+
+    [RelayCommand]
+    private async Task ShowBookingDetailsAsync(BookingDto? bookingDto)
+    {
+        if (bookingDto == null) return;
+
+        var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow
+            : null;
+
+        if (mainWindow != null)
+        {
+            var window = new Views.BookingDetailsWindow(_context, bookingDto.BookingId);
+            await window.ShowDialog(mainWindow);
+        }
+    }
 }
