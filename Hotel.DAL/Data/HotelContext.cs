@@ -12,6 +12,7 @@ public class HotelContext : DbContext
     public DbSet<User> Users { get; set; }
     public DbSet<Service> Services { get; set; }
     public DbSet<BookingService> BookingServices { get; set; }
+    public DbSet<CleaningTask> CleaningTasks { get; set; }
 
     public HotelContext(DbContextOptions<HotelContext> options) : base(options)
     {

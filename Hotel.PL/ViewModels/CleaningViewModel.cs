@@ -2,11 +2,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hotel.DAL.Data;
 using Hotel.DomainModel.Entities;
-using Hotel.DomainModel.Enums;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Hotel.DomainModel.Enums;
 
 namespace Hotel.PL.ViewModels;
 
@@ -14,8 +15,8 @@ public partial class CleaningViewModel : ObservableObject
 {
     private readonly HotelContext _context;
 
-    // Список грязных номеров
-    public ObservableCollection<Room> DirtyRooms { get; } = new();
+    // Список ВСЕХ задач (и промежуточных, и выездных)
+    public ObservableCollection<CleaningTask> Tasks { get; } = new();
 
     public CleaningViewModel(HotelContext context)
     {
@@ -23,32 +24,40 @@ public partial class CleaningViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public async Task LoadDirtyRoomsAsync()
+    public async Task LoadTasksAsync()
     {
-        DirtyRooms.Clear();
+        Tasks.Clear();
         
-        // Достаем только те номера, которые грязные
-        var rooms = await _context.Rooms
-            .Include(r => r.RoomType)
-            .Where(r => r.CleanStatus == CleanStatus.Dirty)
+        var today = DateTime.SpecifyKind(DateTime.Now.Date, DateTimeKind.Utc);
+        
+        // Загружаем задачи, которые нужно сделать сегодня или они просрочены
+        var tasksFromDb = await _context.CleaningTasks
+            .Include(t => t.Room)
+            .Where(t => t.Status == CleaningTaskStatus.pending && t.ScheduledDate <= today)
+            .OrderBy(t => t.ScheduledDate)
             .ToListAsync();
 
-        foreach (var room in rooms)
+        foreach (var task in tasksFromDb)
         {
-            DirtyRooms.Add(room);
+            Tasks.Add(task);
         }
     }
 
     [RelayCommand]
-    private async Task CleanRoomAsync(Room? room)
+    private async Task CompleteTaskAsync(CleaningTask? task)
     {
-        if (room == null) return;
+        if (task == null) return;
 
-        // Меняем статус на "Чисто"
-        room.CleanStatus = CleanStatus.Clean;
-        room.LastCleanDate = System.DateTime.UtcNow; // Обновляем дату уборки
-        
+        task.Status = CleaningTaskStatus.done;
+        task.CompletedAt = DateTime.UtcNow;
+
+        if (task.Type == CleaningTaskType.checkout && task.Room != null)
+        {
+            task.Room.CleanStatus = CleanStatus.Clean;
+            task.Room.LastCleanDate = DateTime.UtcNow.Date;
+        }
+
         await _context.SaveChangesAsync();
-        await LoadDirtyRoomsAsync(); // Обновляем список
+        await LoadTasksAsync(); // Обновляем список
     }
 }

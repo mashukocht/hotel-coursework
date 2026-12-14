@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Hotel.DAL.Data;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -26,7 +27,12 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new Views.LoginWindow();
+            // Берем контекст из DI или создаем вручную
+            var context = _serviceProvider?.GetRequiredService<HotelContext>() 
+                          ?? Program.GetHotelContext();
+
+            // Передаем контекст в LoginWindow
+            desktop.MainWindow = new Views.LoginWindow(context);
         }
 
         base.OnFrameworkInitializationCompleted();

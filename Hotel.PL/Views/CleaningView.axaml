@@ -1,32 +1,44 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Hotel.PL.ViewModels"
+             xmlns:conv="using:Hotel.PL.Converters"
+             xmlns:entities="using:Hotel.DomainModel.Entities"
              x:Class="Hotel.PL.Views.CleaningView"
              x:DataType="vm:CleaningViewModel">
+
+    <UserControl.Resources>
+        <conv:EnumTranslator x:Key="EnumTranslator"/>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, Auto, *" Margin="15">
         <!-- Панель кнопок -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
-            <Button Content="Обновить список" Command="{Binding LoadDirtyRoomsCommand}" 
+            <Button Content="Обновить список" Command="{Binding LoadTasksCommand}" 
                     Background="#3498DB" Foreground="White" Padding="15,5"/>
         </StackPanel>
 
         <!-- Заголовки -->
-        <Grid Grid.Row="1" ColumnDefinitions="*, 130" Margin="0,0,0,5">
-            <TextBlock Grid.Column="0" Text="Номер / Тип" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock Grid.Column="1" Text="Действие" FontWeight="Bold" Foreground="#2C3E50"/>
+        <Grid Grid.Row="1" ColumnDefinitions="80, 150, 120, 150, 120" Margin="0,0,0,5">
+            <TextBlock Grid.Column="0" Text="Номер" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Grid.Column="1" Text="Тип уборки" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Grid.Column="2" Text="Дата" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Grid.Column="3" Text="Статус" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Grid.Column="4" Text="Действие" FontWeight="Bold" Foreground="#2C3E50"/>
         </Grid>
 
-        <!-- Список грязных номеров -->
-        <ListBox Grid.Row="2" ItemsSource="{Binding DirtyRooms}" 
+        <!-- Список задач -->
+        <ListBox Grid.Row="2" ItemsSource="{Binding Tasks}" 
                  Background="White" BorderBrush="#DDDDDD" BorderThickness="1">
             <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Grid ColumnDefinitions="*, 120" Margin="0,5">
-                        <TextBlock Grid.Column="0" Text="{Binding RoomNumber, StringFormat='Номер {0}'}" Foreground="Black" VerticalAlignment="Center"/>
+                <DataTemplate x:DataType="entities:CleaningTask">
+                    <Grid ColumnDefinitions="80, 150, 120, 150, 120" Margin="0,8">
+                        <TextBlock Grid.Column="0" Text="{Binding Room.RoomNumber, StringFormat='№{0}'}" Foreground="Black" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Type, Converter={StaticResource EnumTranslator}}" Foreground="Black" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding ScheduledDate, StringFormat={}{0:dd.MM.yyyy}}" Foreground="Black" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Status, Converter={StaticResource EnumTranslator}}" Foreground="Black" VerticalAlignment="Center"/>
                         
-                        <Button Grid.Column="1" Content="Убрано" 
-                                Command="{Binding $parent[ListBox].DataContext.CleanRoomCommand}"
+                        <Button Grid.Column="4" Content="Убрано" 
+                                Command="{Binding $parent[ListBox].DataContext.CompleteTaskCommand}"
                                 CommandParameter="{Binding}"
                                 Background="#27AE60" Foreground="White" Padding="10,3" Margin="2"/>
                     </Grid>

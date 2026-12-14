@@ -20,7 +20,7 @@
         </StackPanel>
 
         <!-- Заголовки -->
-        <Grid Grid.Row="1" ColumnDefinitions="2*, 80, 100, 100, 120, 120, 150" Margin="0,0,0,5">
+        <Grid Grid.Row="1" ColumnDefinitions="2*, 100, 100, 100, 120, 120, 100" Margin="0,0,0,5">
             <TextBlock Grid.Column="0" Text="Гость" FontWeight="Bold" Foreground="#2C3E50"/>
             <TextBlock Grid.Column="1" Text="Номер" FontWeight="Bold" Foreground="#2C3E50"/>
             <TextBlock Grid.Column="2" Text="Заезд" FontWeight="Bold" Foreground="#2C3E50"/>
@@ -35,37 +35,38 @@
                  Background="White" BorderBrush="#DDDDDD" BorderThickness="1">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid ColumnDefinitions="2*, 80, 100, 100, 120, 120, 150" Margin="0,8">
-                        <TextBlock Grid.Column="0" Text="{Binding GuestName}" Foreground="Black" VerticalAlignment="Center"/>
+                    <Grid ColumnDefinitions="2*, 80, 100, 100, 120, 120, 100" Margin="0,8">
+                        <TextBlock Grid.Column="0" Text="{Binding GuestName}" Foreground="Black" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Grid.Column="1" Text="{Binding RoomNumber}" Foreground="Black" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="2" Text="{Binding CheckInDate, StringFormat={}{0:dd.MM.yyyy}}" Foreground="Black" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="3" Text="{Binding CheckOutDate, StringFormat={}{0:dd.MM.yyyy}}" Foreground="Black" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="4" Text="{Binding Status}" Foreground="Black" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="5" Text="{Binding TotalPrice, StringFormat={}{0:F2} руб.}" Foreground="Black" VerticalAlignment="Center"/>
                         
-                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="5">
-                            <Button Content="Заселить" 
+                        <!-- Кнопки в StackPanel, чтобы не вылезали -->
+                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Left">
+                            <Button Content="⤵️" 
                                     Command="{Binding $parent[ListBox].DataContext.CheckInCommand}"
                                     CommandParameter="{Binding}"
-                                    Background="#3498DB" Foreground="White" Padding="8,3"
+                                    Background="#3498DB" Foreground="White" Padding="6,3"
                                     IsVisible="{Binding IsCanCheckIn}"/>
                             
-                            <Button Content="Выселить" 
+                            <Button Content="⤴️" 
                                     Command="{Binding $parent[ListBox].DataContext.CheckOutCommand}"
                                     CommandParameter="{Binding}"
-                                    Background="#E74C3C" Foreground="White" Padding="8,3"
+                                    Background="#E74C3C" Foreground="White" Padding="6,3"
                                     IsVisible="{Binding IsCanCheckOut}"/>
 
-                            <Button Content="Отменить" 
+                            <Button Content="❌" 
                                     Command="{Binding $parent[ListBox].DataContext.CancelBookingCommand}"
                                     CommandParameter="{Binding}"
-                                    Background="#E67E22" Foreground="White" Padding="8,3"
+                                    Background="#E67E22" Foreground="White" Padding="6,3"
                                     IsVisible="{Binding IsCanCancel}"/>
 
-                            <Button Content="Инфо" 
+                            <Button Content="ℹ" 
                                     Command="{Binding $parent[ListBox].DataContext.ShowBookingDetailsCommand}"
                                     CommandParameter="{Binding}"
-                                    Background="#9B59B6" Foreground="White" Padding="8,3"/>
+                                    Background="#9B59B6" Foreground="White" Padding="6,3"/>
                         </StackPanel>
                     </Grid>
                 </DataTemplate>

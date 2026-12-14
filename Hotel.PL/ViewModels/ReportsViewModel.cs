@@ -86,7 +86,13 @@ public partial class ReportsViewModel : ObservableObject
 
         RevenueXAxes = new[]
         {
-            new Axis { Labels = data.Select(d => d.Label).ToArray(), TextSize = 12 }
+            new Axis 
+            { 
+                Labels = data.Select(d => d.Label).ToArray(), 
+                TextSize = 12,
+                LabelsPaint = new SolidColorPaint(SKColors.Black),
+                MinStep = 1
+            }
         };
     }
 
@@ -114,25 +120,37 @@ public partial class ReportsViewModel : ObservableObject
 
         ServicesXAxes = new[]
         {
-            new Axis { Labels = data.Select(d => d.Name).ToArray(), TextSize = 12 }
+            new Axis 
+            { 
+                Labels = data.Select(d => d.Name).ToArray(), 
+                TextSize = 12,
+                LabelsPaint = new SolidColorPaint(SKColors.Black),
+                MinStep = 1,
+            }
         };
     }
 
     private async Task LoadRoomTypesChartAsync(DateTime from, DateTime to)
     {
-        var rawData = await _context.Bookings
-            .Include(b => b.Room)
-            .ThenInclude(r => r!.RoomType)
+        var roomTypes = await _context.RoomTypes.ToDictionaryAsync(rt => rt.TypeId, rt => rt.Name);
+
+        var bookings = await _context.Bookings
             .Where(b => b.Status != BookingStatus.Cancelled && b.CheckInDate >= from && b.CheckInDate <= to)
-            .GroupBy(b => b.Room!.RoomType!.Name)
-            .Select(g => new { Name = g.Key, Count = g.Count() })
             .ToListAsync();
+
+        var data = bookings
+            .GroupBy(b => b.RoomTypeId.HasValue && roomTypes.ContainsKey(b.RoomTypeId.Value) 
+                ? roomTypes[b.RoomTypeId.Value] 
+                : "Не указан")
+            .Select(g => new { Name = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
+            .ToList();
 
         RoomTypesSeries = new ISeries[]
         {
             new ColumnSeries<double>
             {
-                Values = rawData.Select(d => (double)d.Count).ToArray(),
+                Values = data.Select(d => (double)d.Count).ToArray(),
                 Fill = new SolidColorPaint(SKColors.OrangeRed),
                 Name = "Количество броней"
             }
@@ -140,7 +158,13 @@ public partial class ReportsViewModel : ObservableObject
 
         RoomTypesXAxes = new[]
         {
-            new Axis { Labels = rawData.Select(d => d.Name).ToArray(), TextSize = 12 }
+            new Axis 
+            { 
+                Labels = data.Select(d => d.Name).ToArray(), 
+                TextSize = 12,
+                LabelsPaint = new SolidColorPaint(SKColors.Black),
+                MinStep = 1,
+            }
         };
     }
 
@@ -167,7 +191,6 @@ public partial class ReportsViewModel : ObservableObject
 
             _pdfService.GenerateBookingsReport(bookings, filePath, DateFrom.Value.DateTime, DateTo.Value.DateTime);
 
-            // --- НОВОЕ: Показываем окошко об успехе ---
             await ShowMessageWindowAsync($"Отчёт успешно создан!\n\nПуть: {filePath}");
         }
         catch (Exception ex)
@@ -176,7 +199,6 @@ public partial class ReportsViewModel : ObservableObject
         }
     }
 
-    // Вспомогательный метод для показа окна
     private async Task ShowMessageWindowAsync(string message)
     {
         var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop

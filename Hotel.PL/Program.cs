@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Hotel.BLL.Services; 
 using Hotel.DAL.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +9,7 @@ namespace Hotel.PL;
 
 class Program
 {
-    private const string ConnectionString = "Host=localhost;Port=5432;Database=Hotel_DB;Username=postgres";
+    private const string ConnectionString = "Host=localhost;Port=5432;Database=Hotel_DB;Username=postgres;Password=postgres";
 
     private static HotelContext? _context;
 
@@ -22,6 +23,8 @@ class Program
                 o.MapEnum<Hotel.DomainModel.Enums.CleanStatus>("clean_status");
                 o.MapEnum<Hotel.DomainModel.Enums.RoomStatus>("occupancy_status");
                 o.MapEnum<Hotel.DomainModel.Enums.BookingStatus>("booking_status");
+                o.MapEnum<Hotel.DomainModel.Enums.CleaningTaskType>("cleaning_type");
+                o.MapEnum<Hotel.DomainModel.Enums.CleaningTaskStatus>("cleaning_status");
             });
             _context = new HotelContext(optionsBuilder.Options);
         }
@@ -41,7 +44,16 @@ class Program
                 o.MapEnum<Hotel.DomainModel.Enums.CleanStatus>("clean_status");
                 o.MapEnum<Hotel.DomainModel.Enums.RoomStatus>("occupancy_status");
                 o.MapEnum<Hotel.DomainModel.Enums.BookingStatus>("booking_status");
+                o.MapEnum<Hotel.DomainModel.Enums.CleaningTaskType>("cleaning_type");
+                o.MapEnum<Hotel.DomainModel.Enums.CleaningTaskStatus>("cleaning_status");
             }));
+
+        // Регистрируем сервисы BLL
+        services.AddTransient<IBookingService, BookingService>();
+        // services.AddTransient<IGuestService, GuestService>(); 
+        // services.AddTransient<IRoomService, RoomService>();  
+        // services.AddTransient<IReportService, ReportService>(); 
+        // services.AddTransient<ICleaningService, CleaningService>();
 
         services.AddTransient<MainWindow>();
 

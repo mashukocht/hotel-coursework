@@ -1,14 +1,17 @@
 using Avalonia.Controls;
 using Hotel.DAL.Data;
 using Hotel.PL.ViewModels;
+using Hotel.BLL.Services;
 
 namespace Hotel.PL;
 
 public partial class MainWindow : Window
 {
-    public MainWindow(HotelContext context)
+    public MainWindow() { InitializeComponent(); }
+
+    public MainWindow(HotelContext context, IBookingService bookingService)
     {
         InitializeComponent();
-        DataContext = new MainWindowViewModel(context);
+        DataContext = new MainWindowViewModel(context, bookingService);
     }
 }

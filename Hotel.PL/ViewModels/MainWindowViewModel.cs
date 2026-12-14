@@ -4,12 +4,14 @@ using Hotel.DAL.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
+using Hotel.BLL.Services;
 
 namespace Hotel.PL.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly HotelContext _context;
+    private readonly IBookingService _bookingService;
 
     [ObservableProperty]
     private object? _currentPage;
@@ -17,9 +19,10 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _currentPageText = "Добро пожаловать! Выберите вкладку слева.";
 
-    public MainWindowViewModel(HotelContext context)
+    public MainWindowViewModel(HotelContext context, IBookingService bookingService) 
     {
         _context = context;
+        _bookingService = bookingService;
     }
 
     [RelayCommand]
@@ -33,7 +36,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowBookings()
     {
-        var bookingsVm = new BookingsViewModel(_context);
+        var bookingsVm = new BookingsViewModel(_context, _bookingService);
         bookingsVm.LoadBookingsCommand.Execute(null);
         CurrentPage = new Views.BookingsView { DataContext = bookingsVm };
     }
@@ -50,7 +53,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void ShowCleaning()
     {
         var cleaningVm = new CleaningViewModel(_context);
-        cleaningVm.LoadDirtyRoomsCommand.Execute(null); // Загружаем список сразу
+        cleaningVm.LoadTasksCommand.Execute(null);
         CurrentPage = new Views.CleaningView { DataContext = cleaningVm };
     }
 

@@ -22,7 +22,7 @@
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
             <StackPanel Orientation="Horizontal" Spacing="20">
                 <!-- График 1: Выручка -->
-                <Border Background="White" CornerRadius="8" Padding="15" Width="450" Height="350">
+                <Border Background="White" CornerRadius="8" Padding="15" Width="850" Height="350">
                     <Grid RowDefinitions="Auto, *">
                         <TextBlock Text="Выручка по месяцам" FontWeight="Bold" Foreground="Black" Margin="0,0,0,10"/>
                         <lvc:CartesianChart Grid.Row="1" Series="{Binding RevenueSeries}" XAxes="{Binding RevenueXAxes}" LegendPosition="Bottom"/>
@@ -30,7 +30,7 @@
                 </Border>
 
                 <!-- График 2: Популярность услуг -->
-                <Border Background="White" CornerRadius="8" Padding="15" Width="450" Height="350">
+                <Border Background="White" CornerRadius="8" Padding="15" Width="750" Height="350">
                     <Grid RowDefinitions="Auto, *">
                         <TextBlock Text="Популярность доп. услуг" FontWeight="Bold" Foreground="Black" Margin="0,0,0,10"/>
                         <lvc:CartesianChart Grid.Row="1" Series="{Binding ServicesSeries}" XAxes="{Binding ServicesXAxes}" LegendPosition="Bottom"/>
@@ -38,7 +38,7 @@
                 </Border>
 
                 <!-- График 3: Загрузка по типам номеров -->
-                <Border Background="White" CornerRadius="8" Padding="15" Width="450" Height="350">
+                <Border Background="White" CornerRadius="8" Padding="15" Width="800" Height="350">
                     <Grid RowDefinitions="Auto, *">
                         <TextBlock Text="Брони по типам номеров" FontWeight="Bold" Foreground="Black" Margin="0,0,0,10"/>
                         <lvc:CartesianChart Grid.Row="1" Series="{Binding RoomTypesSeries}" XAxes="{Binding RoomTypesXAxes}" LegendPosition="Bottom"/>

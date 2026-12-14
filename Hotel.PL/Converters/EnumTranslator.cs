@@ -22,6 +22,12 @@ public class EnumTranslator : IValueConverter
             BookingStatus.CheckedIn => "Заселен",
             BookingStatus.CheckedOut => "Выехал",
             BookingStatus.Cancelled => "Отменен",
+
+            CleaningTaskType.intermediate => "Промежуточная",
+            CleaningTaskType.checkout => "Выездная",
+            CleaningTaskStatus.pending => "Ожидает",
+            CleaningTaskStatus.done => "Выполнено",
+
             _ => value?.ToString()
         };
     }

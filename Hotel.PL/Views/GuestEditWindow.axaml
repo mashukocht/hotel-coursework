@@ -20,8 +20,8 @@
 
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" VerticalAlignment="Bottom">
             <TextBlock Text="{Binding ErrorMessage}" Foreground="#E74C3C" VerticalAlignment="Center" FontWeight="Bold"/>
-            <Button Content="Отмена" Width="100" Background="#95A5A6" Foreground="White" HorizontalContentAlignment="Center" Command="{Binding CloseCommand}"/>
-            <Button Content="Сохранить" Width="120" Background="#27AE60" Foreground="White" HorizontalContentAlignment="Center" Command="{Binding SaveGuestCommand}"/>
+            <Button Content="Отмена" Width="100" Background="#95A5A6" Foreground="White" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Command="{Binding CloseCommand}"/>
+            <Button Content="Сохранить" Width="120" Background="#27AE60" Foreground="White" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Command="{Binding SaveGuestCommand}"/>
         </StackPanel>
     </Grid>
 </Window>
