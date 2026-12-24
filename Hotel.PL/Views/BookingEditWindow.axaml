@@ -4,6 +4,7 @@
         xmlns:entities="using:Hotel.DomainModel.Entities"
         x:Class="Hotel.PL.Views.BookingEditWindow"
         x:DataType="vm:BookingEditViewModel"
+        xmlns:dto="using:Hotel.Interfaces.DTO"
         Title="Создание брони"
         Width="700" Height="650"
         WindowStartupLocation="CenterOwner"
@@ -16,12 +17,15 @@
         <AutoCompleteBox Grid.Row="1" ItemsSource="{Binding Guests}" 
                          SelectedItem="{Binding SelectedGuest}" 
                          FilterMode="Contains"
-                         ValueMemberBinding="{Binding FullName}"
-                         PlaceholderText="Начните вводить ФИО..."
+                         ValueMemberBinding="{Binding DisplayName}"
+                         PlaceholderText="Начните вводить ФИО или телефон..."
                          Margin="0,0,0,10">
             <AutoCompleteBox.ItemTemplate>
                 <DataTemplate x:DataType="entities:Guest">
-                    <TextBlock Text="{Binding FullName}" Foreground="Black"/>
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding FullName}" Foreground="Black"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Phone}" Foreground="#7F8C8D" Margin="10,0,0,0"/>
+                    </Grid>
                 </DataTemplate>
             </AutoCompleteBox.ItemTemplate>
         </AutoCompleteBox>
@@ -41,7 +45,17 @@
         <!-- Тип номера -->
         <TextBlock Grid.Row="3" Text="Тип номера:" FontWeight="Bold" Foreground="Black" Margin="0,10,0,5"/>
         <ComboBox Grid.Row="4" ItemsSource="{Binding RoomTypes}" SelectedItem="{Binding SelectedRoomType}" 
-                  DisplayMemberBinding="{Binding Name}" Margin="0,0,0,10"/>
+                  HorizontalAlignment="Stretch" Margin="0,0,0,10">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="dto:RoomTypeDto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="{Binding Capacity, StringFormat='До {0} чел.'}" FontSize="12" Foreground="#91f8ff"/>
+                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#91f8ff" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
 
         <!-- Доп. услуги и Итоговая сумма -->
         <Grid Grid.Row="7" ColumnDefinitions="*, *">

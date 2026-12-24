@@ -42,7 +42,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowRooms()
     {
-        var roomsVm = new RoomsViewModel(_context, _roomService);
+        var roomsVm = new RoomsViewModel(_roomService);
         roomsVm.LoadRoomsCommand.Execute(null);
         CurrentPage = new Views.RoomsView { DataContext = roomsVm };
     }

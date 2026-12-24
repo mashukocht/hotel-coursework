@@ -11,14 +11,9 @@
     </UserControl.Resources>
 
     <Grid RowDefinitions="Auto, Auto, *" Margin="15">
-        <!-- Панель кнопок -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15" Spacing="10">
-            <Button Content="Обновить список" Command="{Binding LoadTasksCommand}" 
-                    Background="#3498DB" Foreground="White" Padding="15,5"/>
-        </StackPanel>
 
         <!-- Заголовки -->
-        <Grid Grid.Row="1" ColumnDefinitions="80, 150, 120, 150, 120" Margin="0,0,0,5">
+        <Grid Grid.Row="0" ColumnDefinitions="80, 150, 120, 150, 120" Margin="0,0,0,5">
             <TextBlock Grid.Column="0" Text="Номер" FontWeight="Bold" Foreground="#2C3E50"/>
             <TextBlock Grid.Column="1" Text="Тип уборки" FontWeight="Bold" Foreground="#2C3E50"/>
             <TextBlock Grid.Column="2" Text="Дата" FontWeight="Bold" Foreground="#2C3E50"/>
@@ -27,7 +22,7 @@
         </Grid>
 
         <!-- Список задач -->
-        <ListBox Grid.Row="2" ItemsSource="{Binding Tasks}" 
+        <ListBox Grid.Row="0" ItemsSource="{Binding Tasks}" 
                  Background="White" BorderBrush="#DDDDDD" BorderThickness="1">
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="entities:CleaningTask">

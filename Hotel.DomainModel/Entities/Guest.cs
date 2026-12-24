@@ -26,5 +26,10 @@ public class Guest
     [Column("birth_date")]
     public DateTime? BirthDate { get; set; }
 
+    [NotMapped]
+    public string DisplayName => string.IsNullOrWhiteSpace(Phone) 
+        ? FullName 
+        : $"{FullName} ({Phone})";
+
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
 }

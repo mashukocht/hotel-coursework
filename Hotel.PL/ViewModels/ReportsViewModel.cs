@@ -25,12 +25,15 @@ public partial class ReportsViewModel : ObservableObject
 
     [ObservableProperty] private ISeries[] _revenueSeries = Array.Empty<ISeries>();
     [ObservableProperty] private Axis[] _revenueXAxes = Array.Empty<Axis>();
+    [ObservableProperty] private Axis[] _revenueYAxes = Array.Empty<Axis>();
 
     [ObservableProperty] private ISeries[] _servicesSeries = Array.Empty<ISeries>();
     [ObservableProperty] private Axis[] _servicesXAxes = Array.Empty<Axis>();
+    [ObservableProperty] private Axis[] _servicesYAxes = Array.Empty<Axis>();
 
     [ObservableProperty] private ISeries[] _roomTypesSeries = Array.Empty<ISeries>();
     [ObservableProperty] private Axis[] _roomTypesXAxes = Array.Empty<Axis>();
+    [ObservableProperty] private Axis[] _roomTypesYAxes = Array.Empty<Axis>();
 
     public ReportsViewModel(HotelContext context, IReportService reportService)
     {
@@ -76,7 +79,19 @@ public partial class ReportsViewModel : ObservableObject
                 Labels = data.Select(d => d.Label).ToArray(),
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
-                MinStep = 1
+                MinStep = 1,
+                ForceStepToMin = true,
+                LabelsRotation = -90
+            }
+        };
+
+        RevenueYAxes = new[]
+        {
+            new Axis
+            {
+                TextSize = 12,
+                LabelsPaint = new SolidColorPaint(SKColors.Black),
+                MinLimit = 0
             }
         };
     }
@@ -102,7 +117,18 @@ public partial class ReportsViewModel : ObservableObject
                 Labels = data.Select(d => d.Name).ToArray(),
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
-                MinStep = 1
+                MinStep = 1,
+                ForceStepToMin = true
+            }
+        };
+
+        ServicesYAxes = new[]
+        {
+            new Axis
+            {
+                TextSize = 12,
+                LabelsPaint = new SolidColorPaint(SKColors.Black),
+                MinLimit = 0
             }
         };
     }
@@ -128,7 +154,18 @@ public partial class ReportsViewModel : ObservableObject
                 Labels = data.Select(d => d.Name).ToArray(),
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
-                MinStep = 1
+                MinStep = 1,
+                ForceStepToMin = true
+            }
+        };
+
+        RoomTypesYAxes = new[]
+        {
+            new Axis
+            {
+                TextSize = 12,
+                LabelsPaint = new SolidColorPaint(SKColors.Black),
+                MinLimit = 0
             }
         };
     }

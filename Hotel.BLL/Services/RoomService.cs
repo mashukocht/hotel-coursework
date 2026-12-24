@@ -9,6 +9,7 @@ namespace Hotel.BLL.Services;
 public class RoomService : IRoomService
 {
     private readonly HotelContext _context;
+    private readonly SemaphoreSlim _semaphore = new(1, 1);
 
     public RoomService(HotelContext context)
     {
@@ -17,75 +18,127 @@ public class RoomService : IRoomService
 
     public async Task<List<RoomDto>> GetAllRoomsAsync()
     {
-        var rooms = await _context.Rooms
-            .Include(r => r.RoomType)
-            .ToListAsync();
-
-        return rooms.Select(r => new RoomDto
+        await _semaphore.WaitAsync();
+        try
         {
-            RoomId = r.RoomId,
-            RoomNumber = r.RoomNumber,
-            Floor = r.Floor,
-            RoomTypeId = r.TypeId,
-            RoomTypeName = r.RoomType?.Name ?? "",
-            Status = TranslateOccupancyStatus(r.OccupancyStatus),
-            CleanStatus = TranslateCleanStatus(r.CleanStatus),
-            Notes = r.Notes
-        }).ToList();
+            var rooms = await _context.Rooms
+                .Include(r => r.RoomType)
+                .ToListAsync();
+
+            return rooms.Select(r => new RoomDto
+            {
+                RoomId = r.RoomId,
+                RoomNumber = r.RoomNumber,
+                Floor = r.Floor,
+                RoomTypeId = r.TypeId,
+                RoomTypeName = r.RoomType?.Name ?? "",
+                Status = TranslateOccupancyStatus(r.OccupancyStatus),
+                CleanStatus = TranslateCleanStatus(r.CleanStatus),
+                Notes = r.Notes
+            }).ToList();
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 
     public async Task<List<RoomTypeDto>> GetAllRoomTypesAsync()
     {
-        var types = await _context.RoomTypes.ToListAsync();
-        return types.Select(t => new RoomTypeDto
+        await _semaphore.WaitAsync();
+        try
         {
-            RoomTypeId = t.TypeId,
-            Name = t.Name,
-            Description = t.Description,
-            BasePrice = t.PricePerNight,
-            Capacity = t.Capacity
-        }).ToList();
+            var types = await _context.RoomTypes.ToListAsync();
+            return types.Select(t => new RoomTypeDto
+            {
+                RoomTypeId = t.TypeId,
+                Name = t.Name,
+                Description = t.Description,
+                BasePrice = t.PricePerNight,
+                Capacity = t.Capacity,
+                PhotoPath = GetPhotoPath(t.Name)
+            }).ToList();
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 
     public async Task AddRoomAsync(RoomDto roomDto)
     {
-        var room = new Room
+        await _semaphore.WaitAsync();
+        try
         {
-            RoomNumber = roomDto.RoomNumber,
-            Floor = roomDto.Floor,
-            TypeId = roomDto.RoomTypeId,
-            OccupancyStatus = TranslateOccupancyStatusReverse(roomDto.Status),
-            CleanStatus = TranslateCleanStatusReverse(roomDto.CleanStatus),
-            Notes = roomDto.Notes
-        };
-        _context.Rooms.Add(room);
-        await _context.SaveChangesAsync();
+            var room = new Room
+            {
+                RoomNumber = roomDto.RoomNumber,
+                Floor = roomDto.Floor,
+                TypeId = roomDto.RoomTypeId,
+                OccupancyStatus = TranslateOccupancyStatusReverse(roomDto.Status),
+                CleanStatus = TranslateCleanStatusReverse(roomDto.CleanStatus),
+                Notes = roomDto.Notes
+            };
+            _context.Rooms.Add(room);
+            await _context.SaveChangesAsync();
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 
     public async Task UpdateRoomAsync(RoomDto roomDto)
     {
-        var room = await _context.Rooms.FindAsync(roomDto.RoomId);
-        if (room == null) return;
+        await _semaphore.WaitAsync();
+        try
+        {
+            var room = await _context.Rooms.FindAsync(roomDto.RoomId);
+            if (room == null) return;
 
-        room.RoomNumber = roomDto.RoomNumber;
-        room.Floor = roomDto.Floor;
-        room.TypeId = roomDto.RoomTypeId;
-        room.OccupancyStatus = TranslateOccupancyStatusReverse(roomDto.Status);
-        room.CleanStatus = TranslateCleanStatusReverse(roomDto.CleanStatus);
-        room.Notes = roomDto.Notes;
+            room.RoomNumber = roomDto.RoomNumber;
+            room.Floor = roomDto.Floor;
+            room.TypeId = roomDto.RoomTypeId;
+            room.OccupancyStatus = TranslateOccupancyStatusReverse(roomDto.Status);
+            room.CleanStatus = TranslateCleanStatusReverse(roomDto.CleanStatus);
+            room.Notes = roomDto.Notes;
 
-        await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 
     public async Task DeleteRoomAsync(int roomId)
     {
-        var room = await _context.Rooms.FindAsync(roomId);
-        if (room != null)
+        await _semaphore.WaitAsync();
+        try
         {
-            _context.Rooms.Remove(room);
-            await _context.SaveChangesAsync();
+            var room = await _context.Rooms.FindAsync(roomId);
+            if (room != null)
+            {
+                _context.Rooms.Remove(room);
+                await _context.SaveChangesAsync();
+            }
+        }
+        finally
+        {
+            _semaphore.Release();
         }
     }
+
+    private static string GetPhotoPath(string typeName) => typeName switch
+    {
+        "Стандарт" => "avares://Hotel.PL/Assets/Rooms/standart.jpg",
+        "Стандарт Твин" => "avares://Hotel.PL/Assets/Rooms/standart_twin.jpg",
+        "Комфорт" => "avares://Hotel.PL/Assets/Rooms/comfort.jpg",
+        "Семейный" => "avares://Hotel.PL/Assets/Rooms/family.jpg",
+        "Апартаменты" => "avares://Hotel.PL/Assets/Rooms/apartments.jpg",
+        "Люкс" => "avares://Hotel.PL/Assets/Rooms/lux.jpg",
+        _ => "avares://Hotel.PL/Assets/Rooms/standart.jpg"
+    };
 
     private static string TranslateOccupancyStatus(RoomStatus status) => status switch
     {

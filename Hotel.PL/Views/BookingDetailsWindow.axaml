@@ -67,7 +67,7 @@
             </Grid>
         </Border>
 
-        <Button Grid.Row="5" Content="Закрыть" Width="150" HorizontalAlignment="Right" 
+        <Button Grid.Row="5" Content="Закрыть" Width="150" HorizontalAlignment="Right" HorizontalContentAlignment="Center" 
                 Background="#95A5A6" Foreground="White" Command="{Binding CloseCommand}"/>
     </Grid>
 </Window>
