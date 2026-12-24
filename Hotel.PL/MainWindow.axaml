@@ -1,63 +1,63 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Hotel.PL.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
         x:Class="Hotel.PL.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Гостиничный комплекс"
-        Width="1200" Height="700"
+        Title="Гостиничный комплекс «БАРС»"
+        Width="1100" Height="700"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5">
-    
-    <Design.DataContext>
-        <vm:MainWindowViewModel/>
-    </Design.DataContext>
-    
-    <Grid ColumnDefinitions="200, *">
+
+    <Grid ColumnDefinitions="220, *">
+        <!-- Левая панель навигации -->
         <Border Grid.Column="0" Background="#2C3E50">
             <StackPanel Margin="0,20,0,0">
                 <TextBlock Text="Меню" Foreground="White" FontSize="20" FontWeight="Bold" 
                            HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                
+
                 <Button Content="Брони" Command="{Binding ShowBookingsCommand}" 
-                        Background="Transparent" Foreground="White" 
+                        Background="{Binding BookingsButtonColor}" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
+
                 <Button Content="Гости" Command="{Binding ShowGuestsCommand}" 
-                        Background="Transparent" Foreground="White" 
+                        Background="{Binding GuestsButtonColor}" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
+
                 <Button Content="Номера" Command="{Binding ShowRoomsCommand}" 
-                        Background="Transparent" Foreground="White" 
+                        Background="{Binding RoomsButtonColor}" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
+
                 <Button Content="Уборка" Command="{Binding ShowCleaningCommand}" 
-                        Background="Transparent" Foreground="White" 
+                        Background="{Binding CleaningButtonColor}" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
+
                 <Button Content="Отчеты" Command="{Binding ShowReportsCommand}" 
-                        Background="Transparent" Foreground="White" 
+                        Background="{Binding ReportsButtonColor}" Foreground="White" 
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" 
                         Padding="20,10" FontSize="16" BorderThickness="0"/>
             </StackPanel>
         </Border>
 
+        <!-- Правая рабочая область -->
         <Grid Grid.Column="1" RowDefinitions="Auto, *">
+            <!-- Шапка -->
             <Border Grid.Row="0" Background="White" Padding="20" BoxShadow="0 2 5 0 #20000000">
                 <Grid ColumnDefinitions="*, Auto">
-                    <TextBlock Text="Гостиничный комплекс БАРС" FontSize="22" FontWeight="Bold" Foreground="#2C3E50" VerticalAlignment="Center"/>
+                    <TextBlock Text="Гостиничный комплекс «БАРС»" FontSize="22" FontWeight="Bold" Foreground="#2C3E50" VerticalAlignment="Center"/>
                     <Button Grid.Column="1" Content="Выйти" Background="#E74C3C" Foreground="White" Padding="15,5" Command="{Binding LogoutCommand}"/>
                 </Grid>
             </Border>
 
+            <!-- Контент -->
             <Border Grid.Row="1" Margin="20" Background="White" CornerRadius="8" BoxShadow="0 2 10 0 #10000000">
                 <Panel>
                     <TextBlock Text="{Binding CurrentPageText}" IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNull}}"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" 
-                            FontSize="20" Foreground="#7F8C8D"/>
-                    
+                               HorizontalAlignment="Center" VerticalAlignment="Center" 
+                               FontSize="20" Foreground="#7F8C8D"/>
                     <ContentControl Content="{Binding CurrentPage}" IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </Panel>
             </Border>

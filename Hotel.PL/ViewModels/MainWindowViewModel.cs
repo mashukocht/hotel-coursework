@@ -23,6 +23,13 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _currentPageText = "Добро пожаловать! Выберите вкладку слева.";
 
+    // Цвета кнопок (для подсветки активной вкладки)
+    [ObservableProperty] private string _bookingsButtonColor = "Transparent";
+    [ObservableProperty] private string _guestsButtonColor = "Transparent";
+    [ObservableProperty] private string _roomsButtonColor = "Transparent";
+    [ObservableProperty] private string _cleaningButtonColor = "Transparent";
+    [ObservableProperty] private string _reportsButtonColor = "Transparent";
+
     public MainWindowViewModel(
         HotelContext context,
         IBookingService bookingService,
@@ -39,9 +46,21 @@ public partial class MainWindowViewModel : ObservableObject
         _reportService = reportService;
     }
 
+    private void ResetButtonColors()
+    {
+        BookingsButtonColor = "Transparent";
+        GuestsButtonColor = "Transparent";
+        RoomsButtonColor = "Transparent";
+        CleaningButtonColor = "Transparent";
+        ReportsButtonColor = "Transparent";
+    }
+
     [RelayCommand]
     private void ShowRooms()
     {
+        ResetButtonColors();
+        RoomsButtonColor = "#3A5169";
+
         var roomsVm = new RoomsViewModel(_roomService);
         roomsVm.LoadRoomsCommand.Execute(null);
         CurrentPage = new Views.RoomsView { DataContext = roomsVm };
@@ -50,6 +69,9 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowBookings()
     {
+        ResetButtonColors();
+        BookingsButtonColor = "#3A5169";
+
         var bookingsVm = new BookingsViewModel(_context, _bookingService);
         bookingsVm.LoadBookingsCommand.Execute(null);
         CurrentPage = new Views.BookingsView { DataContext = bookingsVm };
@@ -58,6 +80,9 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowGuests()
     {
+        ResetButtonColors();
+        GuestsButtonColor = "#3A5169";
+
         var guestsVm = new GuestsViewModel(_context, _guestService);
         guestsVm.LoadGuestsCommand.Execute(null);
         CurrentPage = new Views.GuestsView { DataContext = guestsVm };
@@ -66,20 +91,20 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowCleaning()
     {
+        ResetButtonColors();
+        CleaningButtonColor = "#3A5169";
+
         var cleaningVm = new CleaningViewModel(_context, _cleaningService);
         cleaningVm.LoadTasksCommand.Execute(null);
         CurrentPage = new Views.CleaningView { DataContext = cleaningVm };
     }
 
-    private void ShowPlaceholder(string text)
-    {
-        CurrentPage = null;
-        CurrentPageText = text;
-    }
-
     [RelayCommand]
     private void ShowReports()
     {
+        ResetButtonColors();
+        ReportsButtonColor = "#3A5169";
+
         var reportsVm = new ReportsViewModel(_context, _reportService);
         CurrentPage = new Views.ReportsView { DataContext = reportsVm };
     }
