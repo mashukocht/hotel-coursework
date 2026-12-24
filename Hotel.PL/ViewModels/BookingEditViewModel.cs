@@ -1,9 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Hotel.DAL.Data;
+using Hotel.BLL.Services;
 using Hotel.DomainModel.Entities;
-using Hotel.DomainModel.Enums;
-using Microsoft.EntityFrameworkCore;
+using Hotel.Interfaces.DTO;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -13,13 +12,13 @@ namespace Hotel.PL.ViewModels;
 
 public partial class BookingEditViewModel : ObservableObject
 {
-    private readonly HotelContext _context;
+    private readonly IBookingService _bookingService;
 
     public ObservableCollection<Guest> Guests { get; } = new();
     [ObservableProperty] private Guest? _selectedGuest;
 
-    public ObservableCollection<RoomType> RoomTypes { get; } = new();
-    [ObservableProperty] private RoomType? _selectedRoomType;
+    public ObservableCollection<RoomTypeDto> RoomTypes { get; } = new();
+    [ObservableProperty] private RoomTypeDto? _selectedRoomType;
 
     [ObservableProperty] private DateTimeOffset? _checkInDate = DateTimeOffset.Now;
     [ObservableProperty] private DateTimeOffset? _checkOutDate = DateTimeOffset.Now.AddDays(1);
@@ -32,35 +31,36 @@ public partial class BookingEditViewModel : ObservableObject
 
     public event Action? OnBookingCreated;
 
-    public BookingEditViewModel(HotelContext context)
+    public BookingEditViewModel(IBookingService bookingService)
     {
-        _context = context;
+        _bookingService = bookingService;
         _ = LoadDataAsync();
     }
 
     private async Task LoadDataAsync()
     {
-        var guests = await _context.Guests.ToListAsync();
+        var guests = await _bookingService.GetAllGuestsAsync();
         foreach (var g in guests) Guests.Add(g);
 
-        var types = await _context.RoomTypes.ToListAsync();
+        // Загружаем ВСЕ типы номеров (без фильтра по доступности)
+        var types = await _bookingService.GetAllRoomTypesAsync();
         foreach (var t in types) RoomTypes.Add(t);
 
-        var services = await _context.Services.ToListAsync();
-        foreach (var s in services) 
+        var services = await _bookingService.GetAllServicesAsync();
+        foreach (var s in services)
         {
             s.IsSelected = false;
-            s.IsPerDay = s.Name == "Завтрак" || s.Name == "Парковка"; 
+            s.IsPerDay = s.Name == "Завтрак" || s.Name == "Парковка";
             s.DisplayPrice = s.IsPerDay ? $"{s.Price:F0} руб. × 1 дн. = {s.Price:F0} руб." : $"{s.Price:F0} руб.";
             s.PropertyChanged += (sender, args) =>
             {
-                if (args.PropertyName == nameof(Service.IsSelected)) UpdatePrice();
+                if (args.PropertyName == nameof(Service.IsSelected)) _ = UpdatePriceAsync();
             };
             Services.Add(s);
         }
     }
 
-    partial void OnSelectedRoomTypeChanged(RoomType? value) => _ = CheckAvailabilityAsync();
+    partial void OnSelectedRoomTypeChanged(RoomTypeDto? value) => _ = CheckAvailabilityAsync();
     partial void OnCheckInDateChanged(DateTimeOffset? value) => _ = CheckAvailabilityAsync();
     partial void OnCheckOutDateChanged(DateTimeOffset? value) => _ = CheckAvailabilityAsync();
 
@@ -73,8 +73,8 @@ public partial class BookingEditViewModel : ObservableObject
         if (SelectedRoomType == null || CheckInDate == null || CheckOutDate == null)
             return;
 
-        var checkIn = DateTime.SpecifyKind(CheckInDate.Value.DateTime.Date, DateTimeKind.Utc);
-        var checkOut = DateTime.SpecifyKind(CheckOutDate.Value.DateTime.Date, DateTimeKind.Utc);
+        var checkIn = CheckInDate.Value.DateTime.Date;
+        var checkOut = CheckOutDate.Value.DateTime.Date;
 
         if (checkOut <= checkIn)
         {
@@ -82,28 +82,18 @@ public partial class BookingEditViewModel : ObservableObject
             return;
         }
 
-        // 1. Сколько физических номеров этого типа есть в отеле
-        int totalRooms = await _context.Rooms
-            .CountAsync(r => r.TypeId == SelectedRoomType.TypeId && r.OccupancyStatus != RoomStatus.Repair);
-
-        // 2. Сколько активных броней на этот тип уже есть на эти даты
-        int bookedRooms = await _context.Bookings
-            .CountAsync(b => b.RoomTypeId == SelectedRoomType.TypeId &&
-                             b.Status != BookingStatus.Cancelled &&
-                             b.CheckInDate < checkOut && b.CheckOutDate > checkIn);
-
-        // 3. Проверяем
-        if (bookedRooms >= totalRooms)
+        bool available = await _bookingService.IsRoomTypeAvailableAsync(SelectedRoomType.RoomTypeId, checkIn, checkOut);
+        if (!available)
         {
-            ErrorMessage = $"Нет свободных номеров типа «{SelectedRoomType.Name}» на выбранные даты. (Всего номеров: {totalRooms}, уже забронировано: {bookedRooms})";
+            ErrorMessage = $"Нет свободных номеров типа «{SelectedRoomType.Name}» на выбранные даты.";
             return;
         }
 
         IsRoomAvailable = true;
-        UpdatePrice();
+        await UpdatePriceAsync();
     }
 
-    private void UpdatePrice()
+    private async Task UpdatePriceAsync()
     {
         if (SelectedRoomType == null || CheckInDate == null || CheckOutDate == null)
         {
@@ -113,62 +103,43 @@ public partial class BookingEditViewModel : ObservableObject
 
         var checkIn = CheckInDate.Value.DateTime.Date;
         var checkOut = CheckOutDate.Value.DateTime.Date;
+
+        if (checkOut <= checkIn)
+        {
+            TotalPrice = 0;
+            return;
+        }
+
+        var selectedServiceIds = Services.Where(s => s.IsSelected).Select(s => s.ServiceId).ToList();
+
+        TotalPrice = await _bookingService.CalculatePriceAsync(
+            SelectedRoomType.RoomTypeId, checkIn, checkOut, selectedServiceIds);
+
         int nights = (checkOut - checkIn).Days;
-        if (nights <= 0) nights = 0;
-
-        decimal roomPrice = SelectedRoomType.PricePerNight * nights;
-
-        decimal servicesPrice = 0;
         foreach (var service in Services)
         {
             if (service.IsPerDay)
                 service.DisplayPrice = $"{service.Price:F0} руб. × {nights} дн. = {service.Price * nights:F0} руб.";
             else
                 service.DisplayPrice = $"{service.Price:F0} руб.";
-
-            if (service.IsSelected)
-                servicesPrice += service.IsPerDay ? service.Price * nights : service.Price;
         }
-
-        TotalPrice = roomPrice + servicesPrice;
     }
 
     [RelayCommand]
     private async Task SaveBookingAsync()
     {
-        if (SelectedGuest == null || SelectedRoomType == null || !IsRoomAvailable)
-            return;
+        if (SelectedGuest == null || SelectedRoomType == null || !IsRoomAvailable) return;
 
-        // 1. Создаем бронь
-        var booking = new Booking
-        {
-            GuestId = SelectedGuest.GuestId,
-            RoomId = null, // Номер не назначаем (выдадим при заселении)
-            RoomTypeId = SelectedRoomType.TypeId,
-            CheckInDate = DateTime.SpecifyKind(CheckInDate!.Value.DateTime.Date, DateTimeKind.Utc),
-            CheckOutDate = DateTime.SpecifyKind(CheckOutDate!.Value.DateTime.Date, DateTimeKind.Utc),
-            Status = BookingStatus.Booked,
-            TotalPrice = TotalPrice,
-            GuestsCount = 1,
-            UserId = 1
-        };
+        var selectedServiceIds = Services.Where(s => s.IsSelected).Select(s => s.ServiceId).ToList();
 
-        _context.Bookings.Add(booking);
+        await _bookingService.CreateBookingAsync(
+            SelectedGuest.GuestId,
+            SelectedRoomType.RoomTypeId,
+            CheckInDate!.Value.DateTime,
+            CheckOutDate!.Value.DateTime,
+            TotalPrice,
+            selectedServiceIds);
 
-        // 2. Сохраняем услуги в booking_services
-        foreach (var service in Services.Where(s => s.IsSelected))
-        {
-            var bookingService = new BookingService
-            {
-                Booking = booking, // Связываем с текущей бронью
-                ServiceId = service.ServiceId,
-                Quantity = 1, 
-                TotalPrice = service.IsPerDay ? service.Price * ((CheckOutDate!.Value.DateTime.Date - CheckInDate!.Value.DateTime.Date).Days) : service.Price
-            };
-            _context.BookingServices.Add(bookingService);
-        }
-
-        await _context.SaveChangesAsync();
         OnBookingCreated?.Invoke();
     }
 

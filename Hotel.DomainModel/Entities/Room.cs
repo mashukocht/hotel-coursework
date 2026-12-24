@@ -31,6 +31,12 @@ public class Room
     [Column("type_id")]
     public int TypeId { get; set; }
 
+    [Column("floor")]
+    public int Floor { get; set; }
+
+    [Column("notes")]
+    public string? Notes { get; set; }
+
     [ForeignKey("TypeId")]
     public RoomType? RoomType { get; set; }
 

@@ -1,22 +1,20 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Hotel.DAL.Data;
-using Microsoft.EntityFrameworkCore;
-using System;
+using Hotel.BLL.Services;
+using Hotel.Interfaces.DTO;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Hotel.PL.ViewModels;
 
 public partial class BookingDetailsViewModel : ObservableObject
 {
-    private readonly HotelContext _context;
+    private readonly IBookingService _bookingService;
     private readonly int _bookingId;
 
     [ObservableProperty] private string _guestName = "";
     [ObservableProperty] private string _guestPhone = "";
-    [ObservableProperty] private string _roomNumber = "Не назначен";
+    [ObservableProperty] private string _roomNumber = "";
     [ObservableProperty] private string _roomTypeName = "";
     [ObservableProperty] private string _datesInfo = "";
     [ObservableProperty] private decimal _totalPrice;
@@ -24,56 +22,29 @@ public partial class BookingDetailsViewModel : ObservableObject
 
     public ObservableCollection<ServiceDetailDto> Services { get; } = new();
 
-    public BookingDetailsViewModel(HotelContext context, int bookingId)
+    public BookingDetailsViewModel(IBookingService bookingService, int bookingId)
     {
-        _context = context;
+        _bookingService = bookingService;
         _bookingId = bookingId;
         _ = LoadDetailsAsync();
     }
 
     private async Task LoadDetailsAsync()
     {
-        var booking = await _context.Bookings
-            .Include(b => b.Guest)
-            .Include(b => b.Room)
-            .ThenInclude(r => r!.RoomType)
-            .Include(b => b.BookingServices)
-            .ThenInclude(bs => bs.Service)
-            .FirstOrDefaultAsync(b => b.BookingId == _bookingId);
+        var dto = await _bookingService.GetBookingDetailsAsync(_bookingId);
+        if (dto == null) return;
 
-        if (booking == null) return;
-
-        GuestName = booking.Guest?.FullName ?? "—";
-        GuestPhone = booking.Guest?.Phone ?? "—";
-        RoomNumber = booking.Room?.RoomNumber ?? "Не назначен";
-        RoomTypeName = booking.Room?.RoomType?.Name ?? "Не указан";
-        DatesInfo = $"{booking.CheckInDate:dd.MM.yyyy} — {booking.CheckOutDate:dd.MM.yyyy}";
-        TotalPrice = booking.TotalPrice;
-        Status = TranslateStatus(booking.Status);
+        GuestName = dto.GuestName;
+        GuestPhone = dto.GuestPhone;
+        RoomNumber = dto.RoomNumber;
+        RoomTypeName = dto.RoomTypeName;
+        DatesInfo = $"{dto.CheckInDate:dd.MM.yyyy} — {dto.CheckOutDate:dd.MM.yyyy}";
+        TotalPrice = dto.TotalPrice;
+        Status = dto.Status;
 
         Services.Clear();
-        if (booking.BookingServices != null)
-        {
-            foreach (var bs in booking.BookingServices)
-            {
-                Services.Add(new ServiceDetailDto
-                {
-                    Name = bs.Service?.Name ?? "",
-                    Quantity = bs.Quantity,
-                    TotalPrice = bs.TotalPrice
-                });
-            }
-        }
+        foreach (var s in dto.Services) Services.Add(s);
     }
-
-    private static string TranslateStatus(Hotel.DomainModel.Enums.BookingStatus status) => status switch
-    {
-        Hotel.DomainModel.Enums.BookingStatus.Booked => "Забронирован",
-        Hotel.DomainModel.Enums.BookingStatus.CheckedIn => "Заселен",
-        Hotel.DomainModel.Enums.BookingStatus.CheckedOut => "Выехал",
-        Hotel.DomainModel.Enums.BookingStatus.Cancelled => "Отменен",
-        _ => status.ToString()
-    };
 
     [RelayCommand]
     private void Close()
@@ -90,12 +61,4 @@ public partial class BookingDetailsViewModel : ObservableObject
             }
         }
     }
-}
-
-// DTO для услуг в деталях
-public class ServiceDetailDto
-{
-    public string Name { get; set; } = "";
-    public int Quantity { get; set; }
-    public decimal TotalPrice { get; set; }
 }

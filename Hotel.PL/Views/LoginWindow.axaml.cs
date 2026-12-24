@@ -20,7 +20,9 @@ public partial class LoginWindow : Window
             var bookingService = new BookingService(context);
             var guestService = new GuestService(context);
             var roomService = new RoomService(context);
-            var mainWindow = new MainWindow(context, bookingService, guestService, roomService);
+            var cleaningService = new CleaningService(context);
+            var reportService = new ReportService(context);
+            var mainWindow = new MainWindow(context, bookingService, guestService, roomService, cleaningService, reportService);
             mainWindow.Show();
             this.Close();
         };

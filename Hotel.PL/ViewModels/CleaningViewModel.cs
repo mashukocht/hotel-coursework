@@ -1,63 +1,39 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hotel.BLL.Services;
 using Hotel.DAL.Data;
 using Hotel.DomainModel.Entities;
-using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading.Tasks;
-using Hotel.DomainModel.Enums;
 
 namespace Hotel.PL.ViewModels;
 
 public partial class CleaningViewModel : ObservableObject
 {
     private readonly HotelContext _context;
+    private readonly ICleaningService _cleaningService;
 
-    // Список ВСЕХ задач (и промежуточных, и выездных)
     public ObservableCollection<CleaningTask> Tasks { get; } = new();
 
-    public CleaningViewModel(HotelContext context)
+    public CleaningViewModel(HotelContext context, ICleaningService cleaningService)
     {
         _context = context;
+        _cleaningService = cleaningService;
     }
 
     [RelayCommand]
     public async Task LoadTasksAsync()
     {
         Tasks.Clear();
-        
-        var today = DateTime.SpecifyKind(DateTime.Now.Date, DateTimeKind.Utc);
-        
-        // Загружаем задачи, которые нужно сделать сегодня или они просрочены
-        var tasksFromDb = await _context.CleaningTasks
-            .Include(t => t.Room)
-            .Where(t => t.Status == CleaningTaskStatus.pending && t.ScheduledDate <= today)
-            .OrderBy(t => t.ScheduledDate)
-            .ToListAsync();
-
-        foreach (var task in tasksFromDb)
-        {
-            Tasks.Add(task);
-        }
+        var tasks = await _cleaningService.GetPendingTasksAsync();
+        foreach (var task in tasks) Tasks.Add(task);
     }
 
     [RelayCommand]
     private async Task CompleteTaskAsync(CleaningTask? task)
     {
         if (task == null) return;
-
-        task.Status = CleaningTaskStatus.done;
-        task.CompletedAt = DateTime.UtcNow;
-
-        if (task.Type == CleaningTaskType.checkout && task.Room != null)
-        {
-            task.Room.CleanStatus = CleanStatus.Clean;
-            task.Room.LastCleanDate = DateTime.UtcNow.Date;
-        }
-
-        await _context.SaveChangesAsync();
-        await LoadTasksAsync(); // Обновляем список
+        await _cleaningService.CompleteTaskAsync(task.TaskId);
+        await LoadTasksAsync();
     }
 }

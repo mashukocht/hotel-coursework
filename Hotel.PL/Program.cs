@@ -52,8 +52,8 @@ class Program
         services.AddTransient<IBookingService, BookingService>();
         services.AddTransient<IGuestService, GuestService>(); 
         services.AddTransient<IRoomService, RoomService>();  
-        // services.AddTransient<IReportService, ReportService>(); 
-        // services.AddTransient<ICleaningService, CleaningService>();
+        services.AddTransient<IReportService, ReportService>(); 
+        services.AddTransient<ICleaningService, CleaningService>();
 
         services.AddTransient<MainWindow>();
 

@@ -1,24 +1,24 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hotel.BLL.Services;
 using Hotel.DAL.Data;
-using Hotel.DomainModel.Enums;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.EntityFrameworkCore;
 using SkiaSharp;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Hotel.PL.Services;
-using System.IO;
-using Avalonia.Controls;
 
 namespace Hotel.PL.ViewModels;
 
 public partial class ReportsViewModel : ObservableObject
 {
     private readonly HotelContext _context;
+    private readonly IReportService _reportService;
+    private readonly PdfReportService _pdfService = new();
 
     [ObservableProperty] private DateTimeOffset? _dateFrom = new DateTimeOffset(new DateTime(2026, 1, 1));
     [ObservableProperty] private DateTimeOffset? _dateTo = new DateTimeOffset(new DateTime(2026, 12, 31));
@@ -32,9 +32,10 @@ public partial class ReportsViewModel : ObservableObject
     [ObservableProperty] private ISeries[] _roomTypesSeries = Array.Empty<ISeries>();
     [ObservableProperty] private Axis[] _roomTypesXAxes = Array.Empty<Axis>();
 
-    public ReportsViewModel(HotelContext context)
+    public ReportsViewModel(HotelContext context, IReportService reportService)
     {
         _context = context;
+        _reportService = reportService;
         _ = LoadAllChartsAsync();
     }
 
@@ -56,23 +57,7 @@ public partial class ReportsViewModel : ObservableObject
 
     private async Task LoadRevenueChartAsync(DateTime from, DateTime to)
     {
-        var rawData = await _context.Bookings
-            .Where(b => b.Status != BookingStatus.Cancelled && b.CheckInDate >= from && b.CheckInDate <= to)
-            .GroupBy(b => new { b.CheckInDate.Year, b.CheckInDate.Month })
-            .Select(g => new { 
-                Year = g.Key.Year,
-                Month = g.Key.Month, 
-                Total = g.Sum(b => b.TotalPrice) 
-            })
-            .ToListAsync();
-
-        var data = rawData
-            .Select(d => new { 
-                Label = $"{d.Month:D2}.{d.Year}", 
-                Total = d.Total 
-            })
-            .OrderBy(d => d.Label)
-            .ToList();
+        var data = await _reportService.GetRevenueAsync(from, to);
 
         RevenueSeries = new ISeries[]
         {
@@ -86,9 +71,9 @@ public partial class ReportsViewModel : ObservableObject
 
         RevenueXAxes = new[]
         {
-            new Axis 
-            { 
-                Labels = data.Select(d => d.Label).ToArray(), 
+            new Axis
+            {
+                Labels = data.Select(d => d.Label).ToArray(),
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1
@@ -98,15 +83,7 @@ public partial class ReportsViewModel : ObservableObject
 
     private async Task LoadServicesChartAsync(DateTime from, DateTime to)
     {
-        var rawData = await _context.BookingServices
-            .Include(bs => bs.Service)
-            .Include(bs => bs.Booking)
-            .Where(bs => bs.Booking!.CheckInDate >= from && bs.Booking.CheckInDate <= to)
-            .GroupBy(bs => bs.Service!.Name)
-            .Select(g => new { Name = g.Key, Count = g.Sum(bs => bs.Quantity) })
-            .ToListAsync();
-
-        var data = rawData.OrderByDescending(x => x.Count).ToList();
+        var data = await _reportService.GetServicesStatsAsync(from, to);
 
         ServicesSeries = new ISeries[]
         {
@@ -120,31 +97,19 @@ public partial class ReportsViewModel : ObservableObject
 
         ServicesXAxes = new[]
         {
-            new Axis 
-            { 
-                Labels = data.Select(d => d.Name).ToArray(), 
+            new Axis
+            {
+                Labels = data.Select(d => d.Name).ToArray(),
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
-                MinStep = 1,
+                MinStep = 1
             }
         };
     }
 
     private async Task LoadRoomTypesChartAsync(DateTime from, DateTime to)
     {
-        var roomTypes = await _context.RoomTypes.ToDictionaryAsync(rt => rt.TypeId, rt => rt.Name);
-
-        var bookings = await _context.Bookings
-            .Where(b => b.Status != BookingStatus.Cancelled && b.CheckInDate >= from && b.CheckInDate <= to)
-            .ToListAsync();
-
-        var data = bookings
-            .GroupBy(b => b.RoomTypeId.HasValue && roomTypes.ContainsKey(b.RoomTypeId.Value) 
-                ? roomTypes[b.RoomTypeId.Value] 
-                : "Не указан")
-            .Select(g => new { Name = g.Key, Count = g.Count() })
-            .OrderByDescending(x => x.Count)
-            .ToList();
+        var data = await _reportService.GetRoomTypesStatsAsync(from, to);
 
         RoomTypesSeries = new ISeries[]
         {
@@ -158,17 +123,15 @@ public partial class ReportsViewModel : ObservableObject
 
         RoomTypesXAxes = new[]
         {
-            new Axis 
-            { 
-                Labels = data.Select(d => d.Name).ToArray(), 
+            new Axis
+            {
+                Labels = data.Select(d => d.Name).ToArray(),
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
-                MinStep = 1,
+                MinStep = 1
             }
         };
     }
-
-    private readonly PdfReportService _pdfService = new();
 
     [RelayCommand]
     private async Task ExportToPdf()
@@ -207,16 +170,16 @@ public partial class ReportsViewModel : ObservableObject
 
         if (mainWindow != null)
         {
-            var window = new Window
+            var window = new Avalonia.Controls.Window
             {
                 Title = "Сообщение",
                 Width = 500,
                 Height = 200,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Content = new TextBlock 
-                { 
-                    Text = message, 
-                    Margin = new Avalonia.Thickness(20), 
+                WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.CenterOwner,
+                Content = new Avalonia.Controls.TextBlock
+                {
+                    Text = message,
+                    Margin = new Avalonia.Thickness(20),
                     TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                     FontSize = 16
                 }

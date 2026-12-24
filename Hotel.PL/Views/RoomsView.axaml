@@ -23,9 +23,9 @@
                   Foreground="Black" Background="White">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Номер" Binding="{Binding RoomNumber}" Width="100"/>
-                <DataGridTextColumn Header="Тип" Binding="{Binding RoomType.Name}" Width="150"/>
-                <DataGridTextColumn Header="Статус" Binding="{Binding OccupancyStatus, Converter={StaticResource EnumTranslator}}" Width="150"/>
-                <DataGridTextColumn Header="Уборка" Binding="{Binding CleanStatus, Converter={StaticResource EnumTranslator}}" Width="150"/>
+                <DataGridTextColumn Header="Тип" Binding="{Binding RoomTypeName}" Width="150"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="150"/>
+                <DataGridTextColumn Header="Уборка" Binding="{Binding CleanStatus}" Width="150"/>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

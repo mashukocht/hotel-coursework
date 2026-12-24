@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
 using Hotel.DAL.Data;
 using Hotel.Interfaces.DTO;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -34,16 +33,15 @@ public partial class BookingsViewModel : ObservableObject
     public async Task LoadBookingsAsync()
     {
         Bookings.Clear();
-        
+
         var allBookings = await _bookingService.GetAllBookingsAsync();
 
-        // Фильтрация на уровне ViewModel (поиск и статус)
         var filtered = allBookings.AsEnumerable();
 
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
             var search = SearchText.ToLower();
-            filtered = filtered.Where(b => b.GuestName.ToLower().Contains(search) || 
+            filtered = filtered.Where(b => b.GuestName.ToLower().Contains(search) ||
                                            b.RoomNumber.ToLower().Contains(search));
         }
 
@@ -78,7 +76,7 @@ public partial class BookingsViewModel : ObservableObject
 
         if (mainWindow != null)
         {
-            var window = new Views.BookingEditWindow(_context);
+            var window = new Views.BookingEditWindow(_bookingService);
             await window.ShowDialog(mainWindow);
             await LoadBookingsAsync();
         }
@@ -88,7 +86,7 @@ public partial class BookingsViewModel : ObservableObject
     private async Task CheckInAsync(BookingDto? bookingDto)
     {
         if (bookingDto == null) return;
-        
+
         var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
             ? desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow
             : null;
@@ -115,7 +113,7 @@ public partial class BookingsViewModel : ObservableObject
     private async Task CheckOutAsync(BookingDto? bookingDto)
     {
         if (bookingDto == null) return;
-        
+
         try
         {
             await _bookingService.CheckOutAsync(bookingDto.BookingId);
@@ -138,7 +136,7 @@ public partial class BookingsViewModel : ObservableObject
 
         if (mainWindow != null)
         {
-            var window = new Views.BookingDetailsWindow(_context, bookingDto.BookingId);
+            var window = new Views.BookingDetailsWindow(_bookingService, bookingDto.BookingId);
             await window.ShowDialog(mainWindow);
         }
     }

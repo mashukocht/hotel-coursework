@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Hotel.DomainModel.Entities;
 
-namespace Hotel.PL.Services;
+namespace Hotel.BLL.Services;
 
 public class PdfReportService
 {
@@ -20,7 +20,6 @@ public class PdfReportService
                 page.Margin(30);
                 page.DefaultTextStyle(x => x.FontSize(10));
 
-                // Шапка
                 page.Header().Column(col =>
                 {
                     col.Item().Text("Гостиничный комплекс «БАРС»").FontSize(20).Bold().FontColor(Colors.Blue.Darken2);
@@ -28,10 +27,8 @@ public class PdfReportService
                     col.Item().PaddingTop(10).LineHorizontal(1).LineColor(Colors.Grey.Medium);
                 });
 
-                // Контент (таблица)
                 page.Content().PaddingVertical(15).Table(table =>
                 {
-                    // Заголовки таблицы
                     table.ColumnsDefinition(columns =>
                     {
                         columns.ConstantColumn(30);
@@ -52,7 +49,6 @@ public class PdfReportService
                         header.Cell().Background(Colors.Grey.Lighten2).Padding(5).Text("Сумма").Bold();
                     });
 
-                    // Данные
                     int index = 1;
                     foreach (var booking in bookings)
                     {
@@ -65,12 +61,10 @@ public class PdfReportService
                         index++;
                     }
 
-                    // Итоговая строка
                     table.Cell().ColumnSpan(5).Padding(5).AlignRight().Text("Итого:").Bold();
                     table.Cell().Padding(5).Text($"{bookings.Sum(b => b.TotalPrice):F2} руб.").Bold();
                 });
 
-                // Подвал
                 page.Footer().AlignCenter().Text(x =>
                 {
                     x.Span("Страница ");

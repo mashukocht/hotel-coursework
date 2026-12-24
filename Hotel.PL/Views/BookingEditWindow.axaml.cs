@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using Hotel.DAL.Data;
+using Hotel.BLL.Services;
 using Hotel.PL.ViewModels;
 
 namespace Hotel.PL.Views;
@@ -8,13 +8,11 @@ public partial class BookingEditWindow : Window
 {
     public BookingEditWindow() { InitializeComponent(); }
 
-    public BookingEditWindow(HotelContext context)
+    public BookingEditWindow(IBookingService bookingService)
     {
         InitializeComponent();
-        var vm = new BookingEditViewModel(context);
+        var vm = new BookingEditViewModel(bookingService);
         DataContext = vm;
-        
-        // Закрываем окно после успешного сохранения
         vm.OnBookingCreated += () => Close();
     }
 }

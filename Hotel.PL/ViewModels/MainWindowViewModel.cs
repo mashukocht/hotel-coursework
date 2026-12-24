@@ -14,6 +14,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IBookingService _bookingService;
     private readonly IGuestService _guestService;
     private readonly IRoomService _roomService;
+    private readonly ICleaningService _cleaningService;
+    private readonly IReportService _reportService;
 
     [ObservableProperty]
     private object? _currentPage;
@@ -21,12 +23,20 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _currentPageText = "Добро пожаловать! Выберите вкладку слева.";
 
-    public MainWindowViewModel(HotelContext context, IBookingService bookingService, IGuestService guestService, IRoomService roomService)
+    public MainWindowViewModel(
+        HotelContext context,
+        IBookingService bookingService,
+        IGuestService guestService,
+        IRoomService roomService,
+        ICleaningService cleaningService,
+        IReportService reportService)
     {
         _context = context;
         _bookingService = bookingService;
         _guestService = guestService;
         _roomService = roomService;
+        _cleaningService = cleaningService;
+        _reportService = reportService;
     }
 
     [RelayCommand]
@@ -56,7 +66,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowCleaning()
     {
-        var cleaningVm = new CleaningViewModel(_context);
+        var cleaningVm = new CleaningViewModel(_context, _cleaningService);
         cleaningVm.LoadTasksCommand.Execute(null);
         CurrentPage = new Views.CleaningView { DataContext = cleaningVm };
     }
@@ -70,7 +80,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowReports()
     {
-        var reportsVm = new ReportsViewModel(_context);
+        var reportsVm = new ReportsViewModel(_context, _reportService);
         CurrentPage = new Views.ReportsView { DataContext = reportsVm };
     }
 
