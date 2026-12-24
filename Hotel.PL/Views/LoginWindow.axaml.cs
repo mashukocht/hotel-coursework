@@ -18,7 +18,9 @@ public partial class LoginWindow : Window
         vm.OnLoginSuccess += () =>
         {
             var bookingService = new BookingService(context);
-            var mainWindow = new MainWindow(context, bookingService);
+            var guestService = new GuestService(context);
+            var roomService = new RoomService(context);
+            var mainWindow = new MainWindow(context, bookingService, guestService, roomService);
             mainWindow.Show();
             this.Close();
         };

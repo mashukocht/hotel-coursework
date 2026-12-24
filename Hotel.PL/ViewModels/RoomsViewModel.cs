@@ -1,9 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Hotel.BLL.Services;
 using Hotel.DAL.Data;
-using Hotel.DomainModel.Entities;
-using Microsoft.EntityFrameworkCore;
+using Hotel.Interfaces.DTO;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Hotel.PL.ViewModels;
@@ -11,26 +12,21 @@ namespace Hotel.PL.ViewModels;
 public partial class RoomsViewModel : ObservableObject
 {
     private readonly HotelContext _context;
+    private readonly IRoomService _roomService;
 
-    public ObservableCollection<Room> Rooms { get; } = new();
+    public ObservableCollection<RoomDto> Rooms { get; } = new();
 
-    public RoomsViewModel(HotelContext context)
+    public RoomsViewModel(HotelContext context, IRoomService roomService)
     {
         _context = context;
+        _roomService = roomService;
     }
 
     [RelayCommand]
     public async Task LoadRoomsAsync()
     {
         Rooms.Clear();
-        
-        var roomsFromDb = await _context.Rooms
-            .Include(r => r.RoomType)
-            .ToListAsync();
-
-        foreach (var room in roomsFromDb)
-        {
-            Rooms.Add(room);
-        }
+        var list = await _roomService.GetAllRoomsAsync();
+        foreach (var r in list) Rooms.Add(r);
     }
 }

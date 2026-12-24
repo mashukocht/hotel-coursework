@@ -12,6 +12,8 @@ public partial class MainWindowViewModel : ObservableObject
 {
     private readonly HotelContext _context;
     private readonly IBookingService _bookingService;
+    private readonly IGuestService _guestService;
+    private readonly IRoomService _roomService;
 
     [ObservableProperty]
     private object? _currentPage;
@@ -19,18 +21,20 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _currentPageText = "Добро пожаловать! Выберите вкладку слева.";
 
-    public MainWindowViewModel(HotelContext context, IBookingService bookingService) 
+    public MainWindowViewModel(HotelContext context, IBookingService bookingService, IGuestService guestService, IRoomService roomService)
     {
         _context = context;
         _bookingService = bookingService;
+        _guestService = guestService;
+        _roomService = roomService;
     }
 
     [RelayCommand]
     private void ShowRooms()
     {
-        var roomsVm = new RoomsViewModel(_context);
-        roomsVm.LoadRoomsCommand.Execute(null); // Загружаем данные
-        CurrentPage = new Views.RoomsView { DataContext = roomsVm }; // Показываем View
+        var roomsVm = new RoomsViewModel(_context, _roomService);
+        roomsVm.LoadRoomsCommand.Execute(null);
+        CurrentPage = new Views.RoomsView { DataContext = roomsVm };
     }
 
     [RelayCommand]
@@ -44,7 +48,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowGuests()
     {
-        var guestsVm = new GuestsViewModel(_context);
+        var guestsVm = new GuestsViewModel(_context, _guestService);
         guestsVm.LoadGuestsCommand.Execute(null);
         CurrentPage = new Views.GuestsView { DataContext = guestsVm };
     }
@@ -59,8 +63,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void ShowPlaceholder(string text)
     {
-        CurrentPage = null; 
-        CurrentPageText = text; 
+        CurrentPage = null;
+        CurrentPageText = text;
     }
 
     [RelayCommand]
@@ -70,21 +74,20 @@ public partial class MainWindowViewModel : ObservableObject
         CurrentPage = new Views.ReportsView { DataContext = reportsVm };
     }
 
-        [RelayCommand]
+    [RelayCommand]
     private void Logout()
     {
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var loginWindow = new Views.LoginWindow();
+            var loginWindow = new Views.LoginWindow(_context);
             loginWindow.Show();
-            
-            // Закрываем все текущие окна (MainWindow)
+
             foreach (var window in desktop.Windows.ToList())
             {
                 if (window != loginWindow)
                     window.Close();
             }
-            
+
             desktop.MainWindow = loginWindow;
         }
     }

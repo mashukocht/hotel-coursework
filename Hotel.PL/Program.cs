@@ -50,8 +50,8 @@ class Program
 
         // Регистрируем сервисы BLL
         services.AddTransient<IBookingService, BookingService>();
-        // services.AddTransient<IGuestService, GuestService>(); 
-        // services.AddTransient<IRoomService, RoomService>();  
+        services.AddTransient<IGuestService, GuestService>(); 
+        services.AddTransient<IRoomService, RoomService>();  
         // services.AddTransient<IReportService, ReportService>(); 
         // services.AddTransient<ICleaningService, CleaningService>();
 
