@@ -48,14 +48,21 @@ public partial class ReportsViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAllChartsAsync()
     {
-        if (DateFrom == null || DateTo == null) return;
+        try
+        {
+            if (DateFrom == null || DateTo == null) return;
 
-        var from = DateTime.SpecifyKind(DateFrom.Value.DateTime.Date, DateTimeKind.Utc);
-        var to = DateTime.SpecifyKind(DateTo.Value.DateTime.Date, DateTimeKind.Utc);
+            var from = DateTime.SpecifyKind(DateFrom.Value.DateTime.Date, DateTimeKind.Utc);
+            var to = DateTime.SpecifyKind(DateTo.Value.DateTime.Date, DateTimeKind.Utc);
 
-        await LoadRevenueChartAsync(from, to);
-        await LoadServicesChartAsync(from, to);
-        await LoadRoomTypesChartAsync(from, to);
+            await LoadRevenueChartAsync(from, to);
+            await LoadServicesChartAsync(from, to);
+            await LoadRoomTypesChartAsync(from, to);
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Ошибка загрузки отчетов: {ex.Message}");
+        }
     }
 
     private async Task LoadRevenueChartAsync(DateTime from, DateTime to)
@@ -81,7 +88,7 @@ public partial class ReportsViewModel : ObservableObject
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1,
                 ForceStepToMin = true,
-                LabelsRotation = -90
+                LabelsRotation = -15
             }
         };
 
@@ -118,7 +125,8 @@ public partial class ReportsViewModel : ObservableObject
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1,
-                ForceStepToMin = true
+                ForceStepToMin = true,
+                LabelsRotation = -15
             }
         };
 
@@ -155,7 +163,8 @@ public partial class ReportsViewModel : ObservableObject
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1,
-                ForceStepToMin = true
+                ForceStepToMin = true,
+                LabelsRotation = -15
             }
         };
 

@@ -92,8 +92,8 @@
 
         <!-- Кнопки -->
         <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Spacing="10" Margin="0,15,0,0">
-            <Button Content="Отмена" Width="100" Background="#95A5A6" Foreground="White" Command="{Binding CloseCommand}"/>
-            <Button Content="Забронировать" Width="150" Background="#27AE60" Foreground="White"
+            <Button Content="Отмена" HorizontalContentAlignment="Center" Width="100" Background="#95A5A6" Foreground="White" Command="{Binding CloseCommand}"/>
+            <Button Content="Забронировать" HorizontalContentAlignment="Center" Width="150" Background="#27AE60" Foreground="White"
                     Command="{Binding SaveBookingCommand}" IsEnabled="{Binding IsRoomAvailable}"/>
         </StackPanel>
     </Grid>

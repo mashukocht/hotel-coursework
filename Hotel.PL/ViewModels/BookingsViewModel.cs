@@ -32,30 +32,37 @@ public partial class BookingsViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadBookingsAsync()
     {
-        Bookings.Clear();
-
-        var allBookings = await _bookingService.GetAllBookingsAsync();
-
-        var filtered = allBookings.AsEnumerable();
-
-        if (!string.IsNullOrWhiteSpace(SearchText))
+        try
         {
-            var search = SearchText.ToLower();
-            filtered = filtered.Where(b => b.GuestName.ToLower().Contains(search) ||
-                                           b.RoomNumber.ToLower().Contains(search));
+            Bookings.Clear();
+
+            var allBookings = await _bookingService.GetAllBookingsAsync();
+
+            var filtered = allBookings.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                var search = SearchText.ToLower();
+                filtered = filtered.Where(b => b.GuestName.ToLower().Contains(search) ||
+                                               b.RoomNumber.ToLower().Contains(search));
+            }
+
+            switch (SelectedFilterIndex)
+            {
+                case 1: filtered = filtered.Where(b => b.Status == "Забронирован"); break;
+                case 2: filtered = filtered.Where(b => b.Status == "Заселен"); break;
+                case 3: filtered = filtered.Where(b => b.Status == "Выехал"); break;
+                case 4: filtered = filtered.Where(b => b.Status == "Отменен"); break;
+            }
+
+            foreach (var booking in filtered)
+            {
+                Bookings.Add(booking);
+            }
         }
-
-        switch (SelectedFilterIndex)
+        catch (Exception ex)
         {
-            case 1: filtered = filtered.Where(b => b.Status == "Забронирован"); break;
-            case 2: filtered = filtered.Where(b => b.Status == "Заселен"); break;
-            case 3: filtered = filtered.Where(b => b.Status == "Выехал"); break;
-            case 4: filtered = filtered.Where(b => b.Status == "Отменен"); break;
-        }
-
-        foreach (var booking in filtered)
-        {
-            Bookings.Add(booking);
+            System.Console.WriteLine($"Ошибка загрузки броней: {ex.Message}");
         }
     }
 
@@ -63,8 +70,15 @@ public partial class BookingsViewModel : ObservableObject
     private async Task CancelBookingAsync(BookingDto? bookingDto)
     {
         if (bookingDto == null) return;
-        await _bookingService.CancelBookingAsync(bookingDto.BookingId);
-        await LoadBookingsAsync();
+        try
+        {
+            await _bookingService.CancelBookingAsync(bookingDto.BookingId);
+            await LoadBookingsAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Ошибка отмены брони: {ex.Message}");
+        }
     }
 
     [RelayCommand]

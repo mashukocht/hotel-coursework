@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
 using Hotel.DAL.Data;
 using Hotel.DomainModel.Entities;
+using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
@@ -24,16 +25,30 @@ public partial class CleaningViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadTasksAsync()
     {
-        Tasks.Clear();
-        var tasks = await _cleaningService.GetPendingTasksAsync();
-        foreach (var task in tasks) Tasks.Add(task);
+        try
+        {
+            Tasks.Clear();
+            var tasks = await _cleaningService.GetPendingTasksAsync();
+            foreach (var task in tasks) Tasks.Add(task);
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Ошибка загрузки уборок: {ex.Message}");
+        }
     }
 
     [RelayCommand]
     private async Task CompleteTaskAsync(CleaningTask? task)
     {
         if (task == null) return;
-        await _cleaningService.CompleteTaskAsync(task.TaskId);
-        await LoadTasksAsync();
+        try
+        {
+            await _cleaningService.CompleteTaskAsync(task.TaskId);
+            await LoadTasksAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Ошибка выполнения уборки: {ex.Message}");
+        }
     }
 }

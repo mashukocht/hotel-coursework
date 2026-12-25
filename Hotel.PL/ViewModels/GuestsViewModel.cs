@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
 using Hotel.DAL.Data;
 using Hotel.Interfaces.DTO;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,9 +32,16 @@ public partial class GuestsViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadGuestsAsync()
     {
-        Guests.Clear();
-        var list = await _guestService.GetAllGuestsAsync(SearchText, SelectedFilterIndex);
-        foreach (var g in list) Guests.Add(g);
+        try
+        {
+            Guests.Clear();
+            var list = await _guestService.GetAllGuestsAsync(SearchText, SelectedFilterIndex);
+            foreach (var g in list) Guests.Add(g);
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Ошибка загрузки гостей: {ex.Message}");
+        }
     }
 
     [RelayCommand]

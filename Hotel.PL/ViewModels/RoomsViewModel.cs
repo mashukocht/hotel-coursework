@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
 using Hotel.Interfaces.DTO;
+using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
@@ -21,8 +22,15 @@ public partial class RoomsViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadRoomsAsync()
     {
-        RoomTypes.Clear();
-        var types = await _roomService.GetAllRoomTypesAsync();
-        foreach (var t in types) RoomTypes.Add(t);
+        try
+        {
+            RoomTypes.Clear();
+            var types = await _roomService.GetAllRoomTypesAsync();
+            foreach (var t in types) RoomTypes.Add(t);
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Ошибка загрузки номеров: {ex.Message}");
+        }
     }
 }
