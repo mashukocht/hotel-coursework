@@ -25,8 +25,8 @@
         </Border>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="15" Margin="0,20,0,0">
-            <Button Content="Отмена" Width="120" Background="#95A5A6" Foreground="White" VerticalContentAlignment="Center" Command="{Binding CloseCommand}"/>
-            <Button Content="Оплачено" Width="150" Background="#27AE60" Foreground="White" VerticalContentAlignment="Center" Command="{Binding ConfirmPaymentCommand}"/>
+            <Button Content="Отмена" Width="120" Background="#95A5A6" Foreground="White" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Command="{Binding CloseCommand}"/>
+            <Button Content="Оплачено" Width="150" Background="#27AE60" Foreground="White" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Command="{Binding ConfirmPaymentCommand}"/>
         </StackPanel>
     </Grid>
 </Window>

@@ -6,7 +6,7 @@
         Title="Вход в систему"
         Width="1200" Height="700"
         WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        CanResize="True">
 
     <Grid>
         <!-- Фоновая картинка -->

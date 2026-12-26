@@ -29,6 +29,12 @@ public partial class LoginWindow : Window
             var cleaningService = new CleaningService(context);
             var reportService = new ReportService(context);
             var mainWindow = new MainWindow(context, bookingService, guestService, roomService, cleaningService, reportService);
+            mainWindow.WindowState = this.WindowState;
+            if (this.WindowState == WindowState.Normal)
+            {
+                mainWindow.Width = this.Width;
+                mainWindow.Height = this.Height;
+            }
             mainWindow.Show();
             this.Close();
         };

@@ -16,9 +16,6 @@ public class Room
     [Column("room_number")]
     public string RoomNumber { get; set; } = "";
 
-    [Column("photo")]
-    public string? Photo { get; set; }
-
     [Column("occupancy_status")]
     public RoomStatus OccupancyStatus { get; set; } = RoomStatus.Free;
 

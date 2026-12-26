@@ -1,8 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
-using Hotel.DAL.Data;
-using Hotel.Interfaces.DTO;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -12,7 +10,6 @@ namespace Hotel.PL.ViewModels;
 
 public partial class GuestsViewModel : ObservableObject
 {
-    private readonly HotelContext _context;
     private readonly IGuestService _guestService;
 
     public ObservableCollection<GuestDto> Guests { get; } = new();
@@ -20,9 +17,8 @@ public partial class GuestsViewModel : ObservableObject
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private int _selectedFilterIndex = 0;
 
-    public GuestsViewModel(HotelContext context, IGuestService guestService)
+    public GuestsViewModel(IGuestService guestService)
     {
-        _context = context;
         _guestService = guestService;
     }
 
@@ -53,7 +49,7 @@ public partial class GuestsViewModel : ObservableObject
 
         if (mainWindow != null)
         {
-            var window = new Views.GuestEditWindow(_context, null);
+            var window = new Views.GuestEditWindow(_guestService, null);
             await window.ShowDialog(mainWindow);
             await LoadGuestsAsync();
         }
@@ -70,7 +66,7 @@ public partial class GuestsViewModel : ObservableObject
 
         if (mainWindow != null)
         {
-            var window = new Views.GuestEditWindow(_context, guestDto);
+            var window = new Views.GuestEditWindow(_guestService, guestDto);
             await window.ShowDialog(mainWindow);
             await LoadGuestsAsync();
         }

@@ -88,7 +88,7 @@ public partial class ReportsViewModel : ObservableObject
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1,
                 ForceStepToMin = true,
-                LabelsRotation = -15
+                LabelsRotation = -90
             }
         };
 
@@ -125,8 +125,7 @@ public partial class ReportsViewModel : ObservableObject
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1,
-                ForceStepToMin = true,
-                LabelsRotation = -15
+                ForceStepToMin = true
             }
         };
 
@@ -163,8 +162,7 @@ public partial class ReportsViewModel : ObservableObject
                 TextSize = 12,
                 LabelsPaint = new SolidColorPaint(SKColors.Black),
                 MinStep = 1,
-                ForceStepToMin = true,
-                LabelsRotation = -15
+                ForceStepToMin = true
             }
         };
 

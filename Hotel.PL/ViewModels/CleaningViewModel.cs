@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
-using Hotel.DAL.Data;
 using Hotel.DomainModel.Entities;
 using System;
 using System.Collections.ObjectModel;
@@ -11,14 +10,12 @@ namespace Hotel.PL.ViewModels;
 
 public partial class CleaningViewModel : ObservableObject
 {
-    private readonly HotelContext _context;
     private readonly ICleaningService _cleaningService;
 
     public ObservableCollection<CleaningTask> Tasks { get; } = new();
 
-    public CleaningViewModel(HotelContext context, ICleaningService cleaningService)
+    public CleaningViewModel(ICleaningService cleaningService)
     {
-        _context = context;
         _cleaningService = cleaningService;
     }
 

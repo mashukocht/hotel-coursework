@@ -23,7 +23,6 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _currentPageText = "Добро пожаловать! Выберите вкладку слева.";
 
-    // Цвета кнопок (для подсветки активной вкладки)
     [ObservableProperty] private string _bookingsButtonColor = "Transparent";
     [ObservableProperty] private string _guestsButtonColor = "Transparent";
     [ObservableProperty] private string _roomsButtonColor = "Transparent";
@@ -83,7 +82,7 @@ public partial class MainWindowViewModel : ObservableObject
             ResetButtonColors();
             BookingsButtonColor = "#3A5169";
 
-            var bookingsVm = new BookingsViewModel(_context, _bookingService);
+            var bookingsVm = new BookingsViewModel(_bookingService); // <-- без _context
             bookingsVm.LoadBookingsCommand.Execute(null);
             CurrentPage = new Views.BookingsView { DataContext = bookingsVm };
             CurrentPageText = "Добро пожаловать! Выберите вкладку слева.";
@@ -103,7 +102,7 @@ public partial class MainWindowViewModel : ObservableObject
             ResetButtonColors();
             GuestsButtonColor = "#3A5169";
 
-            var guestsVm = new GuestsViewModel(_context, _guestService);
+            var guestsVm = new GuestsViewModel(_guestService); // <-- без _context
             guestsVm.LoadGuestsCommand.Execute(null);
             CurrentPage = new Views.GuestsView { DataContext = guestsVm };
             CurrentPageText = "Добро пожаловать! Выберите вкладку слева.";
@@ -123,7 +122,7 @@ public partial class MainWindowViewModel : ObservableObject
             ResetButtonColors();
             CleaningButtonColor = "#3A5169";
 
-            var cleaningVm = new CleaningViewModel(_context, _cleaningService);
+            var cleaningVm = new CleaningViewModel(_cleaningService); // <-- без _context
             cleaningVm.LoadTasksCommand.Execute(null);
             CurrentPage = new Views.CleaningView { DataContext = cleaningVm };
             CurrentPageText = "Добро пожаловать! Выберите вкладку слева.";
@@ -143,7 +142,7 @@ public partial class MainWindowViewModel : ObservableObject
             ResetButtonColors();
             ReportsButtonColor = "#3A5169";
 
-            var reportsVm = new ReportsViewModel(_context, _reportService);
+            var reportsVm = new ReportsViewModel(_context, _reportService); // <-- с _context (для PDF)
             CurrentPage = new Views.ReportsView { DataContext = reportsVm };
             CurrentPageText = "Добро пожаловать! Выберите вкладку слева.";
         }

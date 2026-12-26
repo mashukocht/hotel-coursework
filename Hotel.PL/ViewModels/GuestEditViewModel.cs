@@ -1,8 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Hotel.DAL.Data;
-using Hotel.DomainModel.Entities;
-using Hotel.Interfaces.DTO;
+using Hotel.BLL.Services;
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -12,7 +10,7 @@ namespace Hotel.PL.ViewModels;
 
 public partial class GuestEditViewModel : ObservableObject
 {
-    private readonly HotelContext _context;
+    private readonly IGuestService _guestService;
     private readonly GuestDto? _editingGuest;
 
     [ObservableProperty] private string _fullName = "";
@@ -24,9 +22,9 @@ public partial class GuestEditViewModel : ObservableObject
 
     public event Action? OnGuestCreated;
 
-    public GuestEditViewModel(HotelContext context, GuestDto? editingGuest = null)
+    public GuestEditViewModel(IGuestService guestService, GuestDto? editingGuest = null)
     {
-        _context = context;
+        _guestService = guestService;
         _editingGuest = editingGuest;
 
         if (_editingGuest != null)
@@ -54,7 +52,6 @@ public partial class GuestEditViewModel : ObservableObject
     {
         ErrorMessage = "";
 
-        // Проверка обязательных полей
         if (string.IsNullOrWhiteSpace(FullName))
         {
             ErrorMessage = "ФИО обязательно для заполнения.";
@@ -71,7 +68,6 @@ public partial class GuestEditViewModel : ObservableObject
             return;
         }
 
-        // Проверка Email
         var emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
         if (!Regex.IsMatch(Email, emailPattern))
         {
@@ -79,40 +75,37 @@ public partial class GuestEditViewModel : ObservableObject
             return;
         }
 
-        // Проверка телефона
         var phoneDigits = new string(Phone.Where(char.IsDigit).ToArray());
         if (phoneDigits.Length != 11)
         {
-            ErrorMessage = "Телефон должен содержать 11 цифр (например, 79208159122).";
+            ErrorMessage = "Телефон должен содержать 11 цифр (например, 79891243180).";
             return;
         }
 
         if (_editingGuest == null)
         {
-            // Создаем нового
-            var guest = new Guest
+            var guestDto = new GuestDto
             {
                 FullName = FullName,
                 Phone = Phone,
                 Email = Email,
                 BirthDate = BirthDate?.DateTime.Date
             };
-            _context.Guests.Add(guest);
+            await _guestService.CreateGuestAsync(guestDto);
         }
         else
         {
-            // Редактируем существующего
-            var guest = await _context.Guests.FindAsync(_editingGuest.GuestId);
-            if (guest != null)
+            var guestDto = new GuestDto
             {
-                guest.FullName = FullName;
-                guest.Phone = Phone;
-                guest.Email = Email;
-                guest.BirthDate = BirthDate?.DateTime.Date;
-            }
+                GuestId = _editingGuest.GuestId,
+                FullName = FullName,
+                Phone = Phone,
+                Email = Email,
+                BirthDate = BirthDate?.DateTime.Date
+            };
+            await _guestService.UpdateGuestAsync(guestDto);
         }
 
-        await _context.SaveChangesAsync();
         OnGuestCreated?.Invoke();
     }
 

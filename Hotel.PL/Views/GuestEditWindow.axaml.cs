@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using Hotel.DAL.Data;
+using Hotel.BLL.Services;
 using Hotel.Interfaces.DTO;
 using Hotel.PL.ViewModels;
 
@@ -9,10 +9,10 @@ public partial class GuestEditWindow : Window
 {
     public GuestEditWindow() { InitializeComponent(); }
 
-    public GuestEditWindow(HotelContext context, GuestDto? editingGuest = null)
+    public GuestEditWindow(IGuestService guestService, GuestDto? editingGuest = null)
     {
         InitializeComponent();
-        var vm = new GuestEditViewModel(context, editingGuest);
+        var vm = new GuestEditViewModel(guestService, editingGuest);
         DataContext = vm;
         vm.OnGuestCreated += () => Close();
     }

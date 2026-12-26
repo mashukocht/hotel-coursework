@@ -22,10 +22,10 @@
                   GridLinesVisibility="Horizontal"
                   Foreground="Black" Background="White">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="*"/>
-                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="200"/>
-                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
-                <DataGridTextColumn Header="Номер" Binding="{Binding RoomNumber}" Width="100"/>
+                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="280"/>
+                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="*"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
+                <DataGridTextColumn Header="Номер" Binding="{Binding RoomNumber}" Width="85"/>
                 
                 <!-- Кнопка "Изменить" -->
                 <DataGridTemplateColumn Header="Действие" Width="100">

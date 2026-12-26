@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
-using Hotel.DAL.Data;
 using Hotel.Interfaces.DTO;
 using System;
 using System.Collections.ObjectModel;
@@ -12,7 +11,6 @@ namespace Hotel.PL.ViewModels;
 
 public partial class BookingsViewModel : ObservableObject
 {
-    private readonly HotelContext _context;
     private readonly IBookingService _bookingService;
 
     public ObservableCollection<BookingDto> Bookings { get; } = new();
@@ -20,9 +18,8 @@ public partial class BookingsViewModel : ObservableObject
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private int _selectedFilterIndex = 0;
 
-    public BookingsViewModel(HotelContext context, IBookingService bookingService)
+    public BookingsViewModel(IBookingService bookingService)
     {
-        _context = context;
         _bookingService = bookingService;
     }
 
@@ -62,7 +59,7 @@ public partial class BookingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine($"Ошибка загрузки броней: {ex.Message}");
+            await ShowMessageWindowAsync($"Ошибка загрузки броней: {ex.Message}");
         }
     }
 
@@ -77,7 +74,7 @@ public partial class BookingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine($"Ошибка отмены брони: {ex.Message}");
+            await ShowMessageWindowAsync($"Ошибка отмены брони: {ex.Message}");
         }
     }
 
@@ -119,7 +116,7 @@ public partial class BookingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine($"Ошибка при заселении: {ex.Message}");
+            await ShowMessageWindowAsync($"Ошибка при заселении: {ex.Message}");
         }
     }
 
@@ -135,7 +132,7 @@ public partial class BookingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine($"Ошибка при выселении: {ex.Message}");
+            await ShowMessageWindowAsync($"Ошибка при выселении: {ex.Message}");
         }
     }
 
@@ -151,6 +148,32 @@ public partial class BookingsViewModel : ObservableObject
         if (mainWindow != null)
         {
             var window = new Views.BookingDetailsWindow(_bookingService, bookingDto.BookingId);
+            await window.ShowDialog(mainWindow);
+        }
+    }
+
+    private async Task ShowMessageWindowAsync(string message)
+    {
+        var mainWindow = Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.FirstOrDefault(w => w.IsActive) ?? desktop.MainWindow
+            : null;
+
+        if (mainWindow != null)
+        {
+            var window = new Avalonia.Controls.Window
+            {
+                Title = "Сообщение",
+                Width = 500,
+                Height = 200,
+                WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.CenterOwner,
+                Content = new Avalonia.Controls.TextBlock
+                {
+                    Text = message,
+                    Margin = new Avalonia.Thickness(20),
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                    FontSize = 16
+                }
+            };
             await window.ShowDialog(mainWindow);
         }
     }

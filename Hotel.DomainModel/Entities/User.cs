@@ -25,5 +25,5 @@ public class User
     public string FullName { get; set; } = "";
 
     [Column("role")]
-    public string Role { get; set; } = "admin"; // пока оставим строкой
+    public string Role { get; set; } = "admin"; 
 }

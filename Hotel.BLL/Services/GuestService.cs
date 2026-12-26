@@ -55,21 +55,6 @@ public class GuestService : IGuestService
         }).ToList();
     }
 
-    public async Task<GuestDto?> GetGuestByIdAsync(int id)
-    {
-        var guest = await _context.Guests.FindAsync(id);
-        if (guest == null) return null;
-
-        return new GuestDto
-        {
-            GuestId = guest.GuestId,
-            FullName = guest.FullName,
-            Phone = guest.Phone,
-            Email = guest.Email,
-            BirthDate = guest.BirthDate
-        };
-    }
-
     public async Task CreateGuestAsync(GuestDto guestDto)
     {
         var guest = new Guest
