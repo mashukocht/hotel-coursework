@@ -12,6 +12,8 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Hotel.Interfaces.Services;
+
 namespace Hotel.PL.ViewModels;
 
 public partial class ReportsViewModel : ObservableObject

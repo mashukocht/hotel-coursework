@@ -3,6 +3,7 @@ using Hotel.DomainModel.Entities;
 using Hotel.DomainModel.Enums;
 using Hotel.Interfaces.DTO;
 using Microsoft.EntityFrameworkCore;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.BLL.Services;
 

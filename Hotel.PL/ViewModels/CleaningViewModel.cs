@@ -5,6 +5,7 @@ using Hotel.DomainModel.Entities;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.PL.ViewModels;
 

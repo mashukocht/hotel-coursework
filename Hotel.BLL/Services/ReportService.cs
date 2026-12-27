@@ -1,6 +1,7 @@
 using Hotel.DAL.Data;
 using Hotel.DomainModel.Enums;
 using Microsoft.EntityFrameworkCore;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.BLL.Services;
 

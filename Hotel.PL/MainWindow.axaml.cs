@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Hotel.DAL.Data;
 using Hotel.PL.ViewModels;
-using Hotel.BLL.Services;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.PL;
 

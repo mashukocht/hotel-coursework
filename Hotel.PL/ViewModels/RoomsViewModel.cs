@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hotel.BLL.Services;
+using Hotel.Interfaces.Services;
 using Hotel.Interfaces.DTO;
 using System;
 using System.Collections.ObjectModel;

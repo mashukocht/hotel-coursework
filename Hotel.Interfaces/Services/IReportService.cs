@@ -1,4 +1,5 @@
-namespace Hotel.BLL.Services;
+namespace Hotel.Interfaces.Services;
+
 
 public interface IReportService
 {

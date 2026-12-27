@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.PL.ViewModels;
 

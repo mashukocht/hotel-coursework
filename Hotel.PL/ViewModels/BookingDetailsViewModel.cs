@@ -4,6 +4,7 @@ using Hotel.BLL.Services;
 using Hotel.Interfaces.DTO;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.PL.ViewModels;
 

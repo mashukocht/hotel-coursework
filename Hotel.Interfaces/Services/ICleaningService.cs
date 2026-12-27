@@ -1,6 +1,6 @@
 using Hotel.DomainModel.Entities;
 
-namespace Hotel.BLL.Services;
+namespace Hotel.Interfaces.Services;
 
 public interface ICleaningService
 {

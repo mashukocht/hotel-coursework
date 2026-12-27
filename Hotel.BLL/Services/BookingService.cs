@@ -3,13 +3,14 @@ using Hotel.DomainModel.Entities;
 using Hotel.DomainModel.Enums;
 using Hotel.Interfaces.DTO;
 using Microsoft.EntityFrameworkCore;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.BLL.Services;
 
 public class BookingService : IBookingService
 {
-    private readonly HotelContext _context;
-    private readonly SemaphoreSlim _semaphore = new(1, 1);
+    private readonly HotelContext _context; //через него работаем с бд
+    private readonly SemaphoreSlim _semaphore = new(1, 1); //для защиты от || запросов
 
     public BookingService(HotelContext context)
     {
@@ -39,7 +40,7 @@ public class BookingService : IBookingService
         }
         finally
         {
-            _semaphore.Release();
+            _semaphore.Release(); //освобождаем симафор
         }
     }
 
@@ -48,7 +49,7 @@ public class BookingService : IBookingService
         await _semaphore.WaitAsync();
         try
         {
-            var booking = new Booking
+            var booking = new Booking //создаем сущность брони
             {
                 GuestId = guestId,
                 RoomTypeId = roomTypeId,
@@ -62,7 +63,7 @@ public class BookingService : IBookingService
 
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
-
+            //добавляем услуги
             foreach (var serviceId in selectedServiceIds)
             {
                 var service = await _context.Services.FindAsync(serviceId);
@@ -92,21 +93,22 @@ public class BookingService : IBookingService
         try
         {
             var booking = await _context.Bookings
-                .Include(b => b.Room)
+                .Include(b => b.Room) //подгружаем номер, если назначен
                 .FirstOrDefaultAsync(b => b.BookingId == bookingId);
 
-            if (booking == null) return;
-
+            if (booking == null) return;//бронь не найдена - выход
+            //назначен и грязный - незьзя заселить
             if (booking.Room != null && booking.Room.CleanStatus == CleanStatus.Dirty)
                 throw new Exception("Нельзя заселить в грязный номер!");
-
+            //конвертируем даты
             var checkIn = DateTime.SpecifyKind(booking.CheckInDate, DateTimeKind.Utc);
             var checkOut = DateTime.SpecifyKind(booking.CheckOutDate, DateTimeKind.Utc);
-
+            //ищем свободный чистый номер нужного типа на эти даты
             var room = await _context.Rooms
-                .Where(r => r.TypeId == booking.RoomTypeId)
+                .Where(r => r.TypeId == booking.RoomTypeId)// Нужный тип
+                // Не в ремонте и чистый
                 .Where(r => r.OccupancyStatus != RoomStatus.Repair && r.CleanStatus == CleanStatus.Clean)
-                .Where(r => !_context.Bookings.Any(b =>
+                .Where(r => !_context.Bookings.Any(b => // Нет активных броней на эти даты
                     b.RoomId == r.RoomId &&
                     b.Status != BookingStatus.Cancelled &&
                     b.CheckInDate < checkOut && b.CheckOutDate > checkIn))
@@ -114,12 +116,13 @@ public class BookingService : IBookingService
 
             if (room == null)
                 throw new Exception("Нет свободных чистых номеров данного типа!");
-
+            // Назначаем номер брони
             booking.RoomId = room.RoomId;
             booking.Status = BookingStatus.CheckedIn;
             room.OccupancyStatus = RoomStatus.Occupied;
-
+            // Количество ночей
             int nights = (checkOut - checkIn).Days;
+            //промежуточные уборки
             if (nights >= 5)
             {
                 for (int day = 3; day < nights; day += 3)
@@ -130,11 +133,11 @@ public class BookingService : IBookingService
                         BookingId = booking.BookingId,
                         ScheduledDate = checkIn.AddDays(day),
                         Type = CleaningTaskType.intermediate,
-                        Status = CleaningTaskStatus.pending
+                        Status = CleaningTaskStatus.pending//ожидает
                     });
                 }
             }
-
+            // Всегда создаём задачу на выездную уборку (в день выезда)
             _context.CleaningTasks.Add(new CleaningTask
             {
                 RoomId = room.RoomId,
@@ -166,18 +169,18 @@ public class BookingService : IBookingService
             booking.Status = BookingStatus.CheckedOut;
             booking.Room.OccupancyStatus = RoomStatus.Free;
             booking.Room.CleanStatus = CleanStatus.Dirty;
-
+            // Ищем задачу выездной уборки для этой брони
             var checkoutTask = await _context.CleaningTasks
                 .FirstOrDefaultAsync(t => t.BookingId == bookingId && t.Type == CleaningTaskType.checkout);
 
             if (checkoutTask != null)
-            {
+            {// Если задача есть — переносим на сегодня (гость выехал раньше)
                 checkoutTask.ScheduledDate = DateTime.SpecifyKind(DateTime.Now.Date, DateTimeKind.Utc);
             }
             else
             {
                 _context.CleaningTasks.Add(new CleaningTask
-                {
+                {// Если задачи нет — создаём новую на сегодня
                     RoomId = booking.Room.RoomId,
                     BookingId = booking.BookingId,
                     ScheduledDate = DateTime.SpecifyKind(DateTime.Now.Date, DateTimeKind.Utc),
@@ -193,7 +196,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Отмена брони
     public async Task CancelBookingAsync(int bookingId)
     {
         await _semaphore.WaitAsync();
@@ -211,7 +214,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Получение всех типов номеров
     public async Task<List<RoomTypeDto>> GetAllRoomTypesAsync()
     {
         await _semaphore.WaitAsync();
@@ -232,47 +235,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
-    public async Task<List<RoomTypeDto>> GetAvailableRoomTypesAsync(DateTime checkIn, DateTime checkOut)
-    {
-        await _semaphore.WaitAsync();
-        try
-        {
-            var checkInUtc = DateTime.SpecifyKind(checkIn.Date, DateTimeKind.Utc);
-            var checkOutUtc = DateTime.SpecifyKind(checkOut.Date, DateTimeKind.Utc);
-
-            var types = await _context.RoomTypes.ToListAsync();
-            var result = new List<RoomTypeDto>();
-
-            foreach (var t in types)
-            {
-                int totalRooms = await _context.Rooms.CountAsync(r => r.TypeId == t.TypeId && r.OccupancyStatus != RoomStatus.Repair);
-                int bookedRooms = await _context.Bookings.CountAsync(b =>
-                    b.RoomTypeId == t.TypeId &&
-                    b.Status != BookingStatus.Cancelled &&
-                    b.CheckInDate < checkOutUtc && b.CheckOutDate > checkInUtc);
-
-                if (bookedRooms < totalRooms)
-                {
-                    result.Add(new RoomTypeDto
-                    {
-                        RoomTypeId = t.TypeId,
-                        Name = t.Name,
-                        Description = t.Description,
-                        BasePrice = t.PricePerNight,
-                        Capacity = t.Capacity
-                    });
-                }
-            }
-
-            return result;
-        }
-        finally
-        {
-            _semaphore.Release();
-        }
-    }
-
+    // Проверка доступности типа номера на даты
     public async Task<bool> IsRoomTypeAvailableAsync(int roomTypeId, DateTime checkIn, DateTime checkOut)
     {
         await _semaphore.WaitAsync();
@@ -280,13 +243,14 @@ public class BookingService : IBookingService
         {
             var checkInUtc = DateTime.SpecifyKind(checkIn.Date, DateTimeKind.Utc);
             var checkOutUtc = DateTime.SpecifyKind(checkOut.Date, DateTimeKind.Utc);
-
+            // Всего номеров типа
             int totalRooms = await _context.Rooms.CountAsync(r => r.TypeId == roomTypeId && r.OccupancyStatus != RoomStatus.Repair);
+            // Активных броней на эти даты
             int bookedRooms = await _context.Bookings.CountAsync(b =>
                 b.RoomTypeId == roomTypeId &&
                 b.Status != BookingStatus.Cancelled &&
                 b.CheckInDate < checkOutUtc && b.CheckOutDate > checkInUtc);
-
+            // Доступно, если броней меньше, чем номеров
             return bookedRooms < totalRooms;
         }
         finally
@@ -294,7 +258,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Расчёт стоимости (номер × ночи + услуги)
     public async Task<decimal> CalculatePriceAsync(int roomTypeId, DateTime checkIn, DateTime checkOut, List<int> selectedServiceIds)
     {
         await _semaphore.WaitAsync();
@@ -313,7 +277,7 @@ public class BookingService : IBookingService
             {
                 var service = await _context.Services.FindAsync(serviceId);
                 if (service != null)
-                {
+                {// Ежедневные услуги (Завтрак, Парковка) умножаем на ночи
                     bool isPerDay = service.Name == "Завтрак" || service.Name == "Парковка";
                     servicesPrice += isPerDay ? service.Price * nights : service.Price;
                 }
@@ -326,7 +290,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Получение всех услуг (для выбора в брони)
     public async Task<List<Service>> GetAllServicesAsync()
     {
         await _semaphore.WaitAsync();
@@ -339,7 +303,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Получение всех гостей (для выбора в брони)
     public async Task<List<Guest>> GetAllGuestsAsync()
     {
         await _semaphore.WaitAsync();
@@ -352,19 +316,20 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Получение деталей брони (для окна «Подробнее»)
     public async Task<BookingDetailsDto?> GetBookingDetailsAsync(int bookingId)
     {
         await _semaphore.WaitAsync();
         try
         {
+            // Находим бронь с гостей, номером, типом номера, услугами
             var booking = await _context.Bookings
-                .Include(b => b.Guest)
-                .Include(b => b.Room)
-                .ThenInclude(r => r!.RoomType)
-                .Include(b => b.RoomType) 
-                .Include(b => b.BookingServices)
-                .ThenInclude(bs => bs.Service)
+                .Include(b => b.Guest)// Гость
+                .Include(b => b.Room)// Номер
+                .ThenInclude(r => r!.RoomType) // Тип номера (из номера)
+                .Include(b => b.RoomType)// Тип номера (из брони)
+                .Include(b => b.BookingServices)// Услуги
+                .ThenInclude(bs => bs.Service)// Названия услуг
                 .FirstOrDefaultAsync(b => b.BookingId == bookingId);
 
             if (booking == null) return null;
@@ -372,12 +337,12 @@ public class BookingService : IBookingService
             return new BookingDetailsDto
             {
                 BookingId = booking.BookingId,
-                GuestName = booking.Guest?.FullName ?? "—",
-                GuestPhone = booking.Guest?.Phone ?? "—",
-                RoomNumber = booking.Room?.RoomNumber ?? "Не назначен",
-                RoomTypeName = booking.Room?.RoomType?.Name 
-                            ?? booking.RoomType?.Name 
-                            ?? "Не указан",
+                GuestName = booking.Guest?.FullName ?? "—", // ФИО гостя
+                GuestPhone = booking.Guest?.Phone ?? "—",// Телефон
+                RoomNumber = booking.Room?.RoomNumber ?? "Не назначен", // Номер (или «Не назначен»)
+                RoomTypeName = booking.Room?.RoomType?.Name // Тип номера (из номера)
+                            ?? booking.RoomType?.Name // или из брони
+                            ?? "Не указан",// или «Не указан»
                 CheckInDate = booking.CheckInDate,
                 CheckOutDate = booking.CheckOutDate,
                 TotalPrice = booking.TotalPrice,
@@ -395,7 +360,7 @@ public class BookingService : IBookingService
             _semaphore.Release();
         }
     }
-
+    // Перевод enum BookingStatus в русскую строку
     private static string TranslateStatus(BookingStatus status) => status switch
     {
         BookingStatus.Booked => "Забронирован",

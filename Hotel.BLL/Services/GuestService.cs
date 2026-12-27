@@ -3,6 +3,7 @@ using Hotel.DomainModel.Entities;
 using Hotel.DomainModel.Enums;
 using Hotel.Interfaces.DTO;
 using Microsoft.EntityFrameworkCore;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.BLL.Services;
 
@@ -14,7 +15,7 @@ public class GuestService : IGuestService
     {
         _context = context;
     }
-
+    // Получение списка гостей с поиском и фильтром
     public async Task<List<GuestDto>> GetAllGuestsAsync(string searchText, int filterIndex)
     {
         var query = _context.Guests
@@ -42,8 +43,8 @@ public class GuestService : IGuestService
                 break;
         }
 
-        var guests = await query.ToListAsync();
-
+        var guests = await query.ToListAsync();// Выполняем запрос — получаем список гостей
+        // Проекция в DTO (для передачи в UI)
         return guests.Select(g => new GuestDto
         {
             GuestId = g.GuestId,
@@ -54,7 +55,7 @@ public class GuestService : IGuestService
             RoomNumber = g.Bookings.FirstOrDefault(b => b.Status == BookingStatus.CheckedIn)?.Room?.RoomNumber ?? ""
         }).ToList();
     }
-
+    // Создание нового гостя
     public async Task CreateGuestAsync(GuestDto guestDto)
     {
         var guest = new Guest
@@ -67,7 +68,7 @@ public class GuestService : IGuestService
         _context.Guests.Add(guest);
         await _context.SaveChangesAsync();
     }
-
+    // Редактирование существующего гостя
     public async Task UpdateGuestAsync(GuestDto guestDto)
     {
         var guest = await _context.Guests.FindAsync(guestDto.GuestId);

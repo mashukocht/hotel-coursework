@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Hotel.BLL.Services;
 using Hotel.Interfaces.DTO;
 using Hotel.PL.ViewModels;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.PL.Views;
 

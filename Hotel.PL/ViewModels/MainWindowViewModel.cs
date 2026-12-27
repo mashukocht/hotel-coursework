@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using Hotel.BLL.Services;
+using Hotel.Interfaces.Services;
 
 namespace Hotel.PL.ViewModels;
 

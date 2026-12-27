@@ -1,7 +1,7 @@
 using Hotel.DomainModel.Entities;
 using Hotel.Interfaces.DTO;
 
-namespace Hotel.BLL.Services;
+namespace Hotel.Interfaces.Services;
 
 public interface IBookingService
 {

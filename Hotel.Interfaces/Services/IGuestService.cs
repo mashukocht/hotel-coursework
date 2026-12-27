@@ -1,6 +1,6 @@
 using Hotel.Interfaces.DTO;
 
-namespace Hotel.BLL.Services;
+namespace Hotel.Interfaces.Services;
 
 public interface IGuestService
 {
