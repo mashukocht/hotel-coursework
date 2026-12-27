@@ -362,6 +362,7 @@ public class BookingService : IBookingService
                 .Include(b => b.Guest)
                 .Include(b => b.Room)
                 .ThenInclude(r => r!.RoomType)
+                .Include(b => b.RoomType) 
                 .Include(b => b.BookingServices)
                 .ThenInclude(bs => bs.Service)
                 .FirstOrDefaultAsync(b => b.BookingId == bookingId);
@@ -374,7 +375,9 @@ public class BookingService : IBookingService
                 GuestName = booking.Guest?.FullName ?? "—",
                 GuestPhone = booking.Guest?.Phone ?? "—",
                 RoomNumber = booking.Room?.RoomNumber ?? "Не назначен",
-                RoomTypeName = booking.Room?.RoomType?.Name ?? "Не указан",
+                RoomTypeName = booking.Room?.RoomType?.Name 
+                            ?? booking.RoomType?.Name 
+                            ?? "Не указан",
                 CheckInDate = booking.CheckInDate,
                 CheckOutDate = booking.CheckOutDate,
                 TotalPrice = booking.TotalPrice,
